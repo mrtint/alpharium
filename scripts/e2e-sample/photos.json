@@ -2050,13 +2050,13 @@
   },
   {
     "file": "commons-people-17.jpg",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/People_of_S%C3%A3o_Paulo_Center.jpg/960px-People_of_S%C3%A3o_Paulo_Center.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Man_in_a_red_hoodie_sitting_on_steps%2C_S%C3%A3o_Paulo.jpg/960px-Man_in_a_red_hoodie_sitting_on_steps%2C_S%C3%A3o_Paulo.jpg",
     "sha256": [
       "9225d782df0a5e40cee8965149df69027e178a127623114ddc199d82ef16cbe5"
     ],
     "originalSha1": "c5bf3bed352816bc83d2c11cb5c351577a2c8643",
     "license": "CC0",
-    "sourcePage": "https://commons.wikimedia.org/wiki/File:People_of_S%C3%A3o_Paulo_Center.jpg",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:Man_in_a_red_hoodie_sitting_on_steps%2C_S%C3%A3o_Paulo.jpg",
     "checkedOn": "2026-10-10",
     "tags": [
       "people"
@@ -2852,7 +2852,8 @@
     "file": "commons-night-10.jpg",
     "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Pont_de_Bir-Hakeim_at_night%2C_Paris_3_February_2019.jpg/960px-Pont_de_Bir-Hakeim_at_night%2C_Paris_3_February_2019.jpg",
     "sha256": [
-      "297b047c0ac050344fd03f31add9c9d73e6b1ad64e1812ffdd31dd08824d0549"
+      "297b047c0ac050344fd03f31add9c9d73e6b1ad64e1812ffdd31dd08824d0549",
+      "16f09b315ec9e4fdd81598124b8fbd33d3343c270b4bfd4f7a6f6251989ca3c3"
     ],
     "originalSha1": "2868fe479b6b6b40ef5415d142e3f7cc55f98057",
     "license": "CC0",
