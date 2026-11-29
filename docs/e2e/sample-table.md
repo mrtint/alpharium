@@ -213,7 +213,7 @@ Wikimedia Commons의 CC0·퍼블릭 도메인 파일 210장(소유자가 풀을 
 | commons-people-14.jpg | people | CC0 | 2026-10-10 | [Festival Para el Buen Vivir (23944584103).jpg](https://commons.wikimedia.org/wiki/File:Festival_Para_el_Buen_Vivir_(23944584103).jpg) |
 | commons-people-15.jpg | people | CC0 | 2026-10-10 | [People in MRT Ximen Station 20160610.jpg](https://commons.wikimedia.org/wiki/File:People_in_MRT_Ximen_Station_20160610.jpg) |
 | commons-people-16.jpg | people | CC0 | 2026-10-10 | [Queue of Buying Mantou in Ziqiang Community Center, Songshan District, Taipei 20160307b.JPG](https://commons.wikimedia.org/wiki/File:Queue_of_Buying_Mantou_in_Ziqiang_Community_Center,_Songshan_District,_Taipei_20160307b.JPG) |
-| commons-people-17.jpg | people | CC0 | 2026-10-10 | [People of São Paulo Center.jpg](https://commons.wikimedia.org/wiki/File:People_of_S%C3%A3o_Paulo_Center.jpg) |
+| commons-people-17.jpg | people | CC0 | 2026-10-10 | [Man in a red hoodie sitting on steps, São Paulo.jpg](https://commons.wikimedia.org/wiki/File:Man_in_a_red_hoodie_sitting_on_steps%2C_S%C3%A3o_Paulo.jpg) |
 | commons-people-18.jpg | people | CC0 | 2026-10-10 | [1021Men walking with bicycles.jpg](https://commons.wikimedia.org/wiki/File:1021Men_walking_with_bicycles.jpg) |
 | commons-people-19.jpg | people | CC0 | 2026-10-10 | [Pedestrians Walking (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Pedestrians_Walking_(Unsplash).jpg) |
 | commons-people-20.jpg | people | CC0 | 2026-10-10 | [Orange sunrise and mountain silhouette (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Orange_sunrise_and_mountain_silhouette_(Unsplash).jpg) |
