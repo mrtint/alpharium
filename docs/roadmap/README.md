@@ -77,9 +77,13 @@ OS가 BGTask로 앱을 깨우는 것도 보았고, 강제로 호출한 백그라
 
 **완료 조건**: `place-names.ts` 변경과 단위 테스트가 통과하고, 실내 대표 좌표에서 300m 이내 소공원·근린공원이 대표 장소로 선택되지 않음을 확인했다.
 
+**역할**: 장소 이름 선정은 알파리움 몫이다. 같은 현상의 모델 쪽(실내 사진과 야외 장소명이 함께 들어올 때의 야외 분위기 지어내기)은 `terrarium` US-034가 다룬다 — 서로 기다리지 않는다([역할 경계](../../AGENTS.md#옆-저장소-terrarium과의-역할-경계)).
+
 ### 추론 런타임 파라미터를 실측값으로 맞춘다 (Android·iOS)
 
 **배경**: 추론 파라미터의 실측 정리는 [추론 런타임 프로파일링](../inference-runtime-profiling.md)에 있다. Galaxy S22(`SM-S901N`)에서 `IQ4_NL` 4스레드·`use_mmap: false`는 피크 메모리를 2 GiB 아래로(2,578 → 1,590 MiB) 내리고 OpenCL GPU 오프로드는 CPU보다 3~9배 느려 쓸 수 없다고 나왔다. 그런데 `flash_attn_type`은 「이득 없음」이라며 꺼 둔 상태라 실측과 어긋난다. `flash_attn`은 실험에서 `pp512`가 1.9배 빨랐으나 기존 기록과 충돌하므로 기기에서 다시 재야 정한다. iPhone 14의 Metal·`BGTask` 수치는 아직 없다.
+
+**역할**([역할 경계](../../AGENTS.md#옆-저장소-terrarium과의-역할-경계)): `n_gpu_layers`·`n_threads`·`use_mmap`은 알파리움이 정한다. `flash_attn_type`·`cache_type_k/v`는 `terrarium`(US-029)이 재고, 채택은 알파리움 실기기 확인 뒤에 한다. 아래 할 일에서 이 두 값의 비교 측정은 `terrarium`의 결과를 받아 확인하는 것으로 읽는다.
 
 **할 일**:
 
