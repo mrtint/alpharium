@@ -73,6 +73,8 @@ OS가 BGTask로 앱을 깨우는 것도 보았고, 강제로 호출한 백그라
 
 **배경**: 추론 파라미터의 실측 정리는 [추론 런타임 프로파일링](../inference-runtime-profiling.md)에 있다. Galaxy S22(`SM-S901N`)에서 `IQ4_NL` 4스레드·`use_mmap: false`는 피크 메모리를 2 GiB 아래로(2,578 → 1,590 MiB) 내리고 OpenCL GPU 오프로드는 CPU보다 3~9배 느려 쓸 수 없다고 나왔다. 그런데 `flash_attn_type`은 「이득 없음」이라며 꺼 둔 상태라 실측과 어긋난다. `flash_attn`은 실험에서 `pp512`가 1.9배 빨랐으나 기존 기록과 충돌하므로 기기에서 다시 재야 정한다. iPhone 14의 Metal·`BGTask` 수치는 아직 없다.
 
+**역할**([역할 경계](../../AGENTS.md#옆-저장소-terrarium과의-역할-경계)): `n_gpu_layers`·`n_threads`·`use_mmap`은 알파리움이 정한다. `flash_attn_type`·`cache_type_k/v`는 `terrarium`(US-029)이 재고, 채택은 알파리움 실기기 확인 뒤에 한다. 아래 할 일에서 이 두 값의 비교 측정은 `terrarium`의 결과를 받아 확인하는 것으로 읽는다.
+
 **할 일**:
 
 1. 플랫폼별 `contextParams()`에 `n_gpu_layers`·`n_threads`·`use_mmap`·`flash_attn_type`·`cache_type_k/v`를 실측 기준으로 반영하고 단위 테스트를 더한다. Android 포그라운드는 `n_gpu_layers: 0`, `n_threads: 4`, `use_mmap: false`를 후보로 두고, `flash_attn_type`과 `cache_type_k/v`(`q8_0`은 `flash_attn`이 필요하다)는 아래 기기 측정 뒤에 정한다. Android 백그라운드는 `assembly.ts`의 스레드 정책을 유지한다.
