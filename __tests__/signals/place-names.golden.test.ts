@@ -6,7 +6,7 @@
  * 결정적 조회의 시험이지 모델 출력을 채점하는 장치가 아니다(헌법 원칙 IV와 무관).
  *
  * `accept`는 사람이 수긍하는 이름들이다(2026-11-21 스파이크에서 소유자가 「역·광장·궁·공원·큰 건물 수준」을
- * 골랐다). 좌표는 공개 지점과 `scripts/e2e-sample/manifest.ts`의 표본 군집 중심이다. `expectedMiss`는 데이터에
+ * 골랐고, 140부터 품는 경계가 없으면 동네 이름이다). 좌표는 공개 지점과 `scripts/e2e-sample/manifest.ts`의 표본 군집 중심이다. `expectedMiss`는 데이터에
  * 이름이 없어 맞힐 수 없는 곳과 그 까닭이다 — 데이터가 나아지면 이 테스트가 「이제 맞는다」고 실패해 표를 고치게 한다.
  * ─────────────────────────────────────────────────────────────────────────────
  */
@@ -41,8 +41,8 @@ const TABLE: readonly Row[] = [
     place: "망원(표본 집)",
     latitude: 37.5547,
     longitude: 126.8977,
-    // 서울함공원은 망원한강공원 안에 있다 — 「근처」로 말하면 맞는 이름이다.
-    accept: ["망원한강공원", "서울함공원", "망원동"],
+    // 품는 공원 안이면 그 공원, 아니면 동네 이름(140).
+    accept: ["망원한강공원", "망원동"],
   },
   {
     place: "두물머리(표본 나들이)",
@@ -63,7 +63,7 @@ const TABLE: readonly Row[] = [
     place: "여의도 IFC",
     latitude: 37.5251,
     longitude: 126.9255,
-    accept: ["IFC 서울", "IFC몰", "여의도역"],
+    accept: ["IFC 서울", "IFC몰", "여의도역", "여의도동"],
   },
   {
     place: "성산일출봉",
@@ -71,8 +71,8 @@ const TABLE: readonly Row[] = [
     longitude: 126.9425,
     accept: ["성산일출봉", "성산일출해양도립공원"],
   },
-  // 시골 — 가까운 산 이름이면 수긍한다.
-  { place: "양평 시골 논", latitude: 37.48, longitude: 127.56, accept: ["칠읍산"] },
+  // 시골 — 품는 경계가 없어 마을 이름이 나온다(140).
+  { place: "양평 시골 논", latitude: 37.48, longitude: 127.56, accept: ["봉성리"] },
   { place: "잠실 롯데월드", latitude: 37.5111, longitude: 127.0982, accept: ["롯데월드"] },
   { place: "인천공항 T1", latitude: 37.4491, longitude: 126.4505, accept: ["인천국제공항"] },
   { place: "부산역", latitude: 35.1151, longitude: 129.0418, accept: ["부산역"] },
@@ -82,14 +82,14 @@ const TABLE: readonly Row[] = [
     longitude: 127.153,
     accept: ["전주한옥마을"],
     expectedMiss:
-      "OSM에 「전주한옥마을」이라는 이름 붙은 장소가 없다 — 가까운 전시관 이름이 나온다",
+      "OSM에 「전주한옥마을」이라는 이름 붙은 장소가 없다 — 지명 「풍남동3가」가 나온다",
   },
-  // 단지 안이 아니라 단지 사이 좌표다 — 가장 가까운 공원 이름이면 수긍한다.
+  // 단지 안이 아니라 단지 사이 좌표다 — 가까운 공원이 아니라 동네 이름이어야 한다(140).
   {
     place: "분당 정자동 주거지",
     latitude: 37.37,
     longitude: 127.115,
-    accept: ["능골공원", "느티마을어린이공원"],
+    accept: ["정자동"],
   },
 ];
 
@@ -100,14 +100,15 @@ const TABLE: readonly Row[] = [
 const REGRESSION: readonly Row[] = [
   { place: "목포역", latitude: 34.7906, longitude: 126.3867, accept: ["목포역"] },
   { place: "여수엑스포역", latitude: 34.7529, longitude: 127.7489, accept: ["여수엑스포역"] },
-  // 시청 둘레의 고현성(사적) 면이 시청을 품는다 — 그 자리의 실제 이름이라 수긍한다
-  { place: "거제시청", latitude: 34.8806, longitude: 128.6211, accept: ["거제시청", "고현성"] },
+  // 품는 경계가 없어 동네 이름이 나온다(140 — 종전의 「고현성」은 300m 근접이었다)
+  { place: "거제시청", latitude: 34.8806, longitude: 128.6211, accept: ["거제시청", "고현동"] },
   { place: "완도읍", latitude: 34.311, longitude: 126.755, accept: ["완도군청", "완도항"] },
   {
     place: "울릉 도동항",
     latitude: 37.4846,
     longitude: 130.9076,
-    accept: ["도동정류소", "도동항"],
+    // 항구 이름은 동네 이름이 아니라 마을 이름이 나온다(140)
+    accept: ["도동정류소", "도동리"],
   },
 ];
 
