@@ -60,22 +60,48 @@ describe("choosePlaceName", () => {
     });
   });
 
-  it("250m 밖의 역은 고르지 않고 300m 안의 공원으로 간다", () => {
+  it("250m 밖의 역은 고르지 않고 지명으로 간다", () => {
     expect(
       name([
         { ...at(260, 0), category: "station", name: "멀리" },
-        { ...at(280, 0), category: "park", name: "근린공원" },
+        { ...at(1000, 0), category: "locality", name: "정자동" },
       ]),
-    ).toMatchObject({ label: "근린공원" });
+    ).toMatchObject({ label: "정자동" });
   });
 
-  it("100m 안의 건물·기관, 그다음 1.5km 안의 지명", () => {
-    expect(name([{ ...at(90, 0), category: "institution", name: "역삼초등학교" }])).toMatchObject({
-      label: "역삼초등학교",
-    });
-    expect(name([{ ...at(110, 0), category: "institution", name: "먼학교" }])).toEqual({
-      kind: "none",
-    });
+  // 140 — 좌표 하나로는 가까운 곳 가운데 어디였는지 알 수 없다. 품지 않으면 아무리 가까워도 고르지 않는다.
+  it.each(["landmark", "park", "mall", "building", "institution", "residential"] as const)(
+    "품지 않는 %s는 바로 앞이어도 고르지 않고 지명을 말한다",
+    (category) => {
+      expect(
+        name([
+          { ...at(10, 0), category, name: "코앞" },
+          { ...at(1000, 0), category: "locality", name: "정자동" },
+        ]),
+      ).toEqual({ kind: "known", label: "정자동", category: "locality" });
+    },
+  );
+
+  it("경계가 있어도 좌표를 품지 않으면 고르지 않는다", () => {
+    expect(
+      name([
+        { ...at(100, 0), category: "park", name: "근린공원", ring: box(50, 100) },
+        { ...at(60, 0), category: "building", name: "옆건물", ring: box(20, 60) },
+        { ...at(1000, 0), category: "locality", name: "정자동" },
+      ]),
+    ).toMatchObject({ label: "정자동" });
+  });
+
+  it("가까운 곳만 있고 1.5km 안에 지명이 없으면 none", () => {
+    expect(
+      name([
+        { ...at(10, 0), category: "institution", name: "교회" },
+        { ...at(1600, 0), category: "locality", name: "먼동" },
+      ]),
+    ).toEqual({ kind: "none" });
+  });
+
+  it("1.5km 안의 지명", () => {
     expect(name([{ ...at(1400, 0), category: "locality", name: "양수리" }])).toMatchObject({
       label: "양수리",
       category: "locality",
@@ -84,6 +110,51 @@ describe("choosePlaceName", () => {
 
   it("근처에 아무것도 없으면 none", () => {
     expect(name([{ ...at(5000, 0), category: "park", name: "먼공원" }])).toEqual({ kind: "none" });
+  });
+
+  // 140 — 지명 칸에는 가옥·기념비·주차장·교차로 같은 점도 섞여 있다. 동네 이름만 고른다.
+  it.each([
+    "김대중대통령 당선가옥",
+    "기억의 기둥",
+    "유림아파트 지하주차장",
+    "유림아파트 경비실",
+    "언양교차로",
+    "화산입구삼거리",
+    "대한빌라",
+    "도동항",
+  ])("동네 이름이 아닌 지명 「%s」은 건너뛴다", (label) => {
+    expect(
+      name([
+        { ...at(10, 0), category: "locality", name: label },
+        { ...at(1000, 0), category: "locality", name: "정자동" },
+      ]),
+    ).toMatchObject({ label: "정자동" });
+    expect(name([{ ...at(10, 0), category: "locality", name: label }])).toEqual({ kind: "none" });
+  });
+
+  it.each(["정자동", "양수리", "풍남동3가", "대저1동", "양평읍", "서종면", "죽전마을"])(
+    "동네 이름 「%s」은 고른다",
+    (label) => {
+      expect(name([{ ...at(500, 0), category: "locality", name: label }])).toMatchObject({ label });
+    },
+  );
+
+  it.each(["institution", "residential"] as const)("품는 %s도 가까운 역보다 먼저다", (category) => {
+    expect(
+      name([
+        { ...at(0, 0), category, name: "품는곳", ring: box(150) },
+        { ...at(40, 0), category: "station", name: "가까운" },
+      ]),
+    ).toMatchObject({ label: "품는곳" });
+  });
+
+  it("품는 명소·공원·몰이 품는 건물보다 먼저다", () => {
+    expect(
+      name([
+        { ...at(0, 0), category: "building", name: "큰건물", ring: box(400) },
+        { ...at(0, 0), category: "park", name: "작은공원", ring: box(30) },
+      ]),
+    ).toMatchObject({ label: "작은공원" });
   });
 
   it("PN4 — 같은 입력은 같은 출력", () => {

@@ -30,14 +30,14 @@ IX5. `kr-places.meta.json`의 sha256이 파일과 같다(테스트가 대조).
 | 1 | 다각형 안에 있는 landmark·park·mall | 경계 상자 넓이가 가장 큰 것 |
 | 2 | 다각형 안에 있는 building·institution·residential | 경계 상자 넓이가 가장 큰 것 |
 | 3 | 250m 안의 station | 가장 가까운 것 — 이름이 「역」으로 끝나지 않으면 「역」을 붙인다 |
-| 4 | 300m 안의 landmark·park·mall(점 또는 대표 좌표) | 가장 가까운 것 |
-| 5 | 100m 안의 building·institution | 가장 가까운 것 |
-| 6 | 1.5km 안의 locality | 가장 가까운 것 |
+| 4 | 1.5km 안의 locality 가운데 동네 이름(동·리·가·읍·면·마을, 「거리」 제외) | 가장 가까운 것 |
 | — | 없음 | `{ kind: "none" }` |
 
-PN1. 거리 상수(250·300·100·1500m)는 `src/signals/place-names.ts` 한 곳에 있고 「사람이 정한 값, 실측 아님」 주석이 붙는다.
+**140(2026-11-29)** — 「300m 안의 landmark·park·mall」·「100m 안의 building·institution」 두 순위를 걷었다. 좌표를 품지 않는 장소는 고르지 않는다(`specs/140-place-name-certainty/spec.md`).
+
+PN1. 거리 상수(250·1500m)는 `src/signals/place-names.ts` 한 곳에 있고 「사람이 정한 값, 실측 아님」 주석이 붙는다.
 PN2. 순위 2가 순위 3보다 먼저다(스파이크: 코엑스 건물 안인데 역을 고른 오류).
-PN3. 대조표 `__tests__/signals/place-names.golden.test.ts` — 20곳 기대 이름(실제 번들 파일로 돈다). 16곳 이상 일치(SC-001), 불일치는 표에 까닭과 함께 `expectedMiss`로 적는다. 결과(2026-11-21 데이터): 18곳 일치, 두물머리·전주 한옥마을은 OSM에 이름이 없어 맞힐 수 없다. 코드 리뷰 회귀 다섯 곳(목포역·여수엑스포역·거제시청·완도읍·울릉 도동항)은 모두 맞아야 한다.
+PN3. 대조표 `__tests__/signals/place-names.golden.test.ts` — 20곳 기대 이름(실제 번들 파일로 돈다). 16곳 이상 일치(SC-001), 불일치는 표에 까닭과 함께 `expectedMiss`로 적는다. 결과(2026-11-21 데이터, 140 규칙): 18곳 일치, 두물머리·전주 한옥마을은 OSM에 이름이 없어 맞힐 수 없다. 코드 리뷰 회귀 다섯 곳(목포역·여수엑스포역·거제시청·완도읍·울릉 도동항)은 모두 맞아야 한다.
 PN4. 조회는 결정적이다(같은 입력 → 같은 출력).
 
 ## 포트 `PlaceIndexPort`
