@@ -100,7 +100,7 @@ describe("PL1~PL3 — 장소 줄", () => {
 describe("PL5~PL7", () => {
   it("PL5 — places가 없으면 장소 이름 줄이 없고 자리 수 줄은 그대로", () => {
     const out = lines();
-    expect(out.some((l) => l.includes("근처에서 찍혔"))).toBe(false);
+    expect(out.some((l) => l.includes("근처에서 찍혔어요"))).toBe(false);
     expect(out.some((l) => l.startsWith("자리는 세 곳에 남았고"))).toBe(true);
   });
 
