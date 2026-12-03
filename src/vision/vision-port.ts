@@ -62,9 +62,7 @@ const IMAGE_TOKENS: Readonly<Record<VisionDepth, number>> = {
  * **짧고 사실만 묻는다** — 캡션이 길면 컨텍스트를 먹고(research §5), 해석을 요구하면
  * 모델이 지어낸다.
  */
-// 147 — terrarium v3.0.0-rc6 V1: 실내·실외를 묘사에 담아 장소-장면 붙임을 줄인다.
-const CAPTION_PROMPT =
-  "Describe the main objects and setting (indoor or outdoor) visible in this photo in one short, literal sentence.";
+const CAPTION_PROMPT = "Describe what is visible in this photo in one short sentence.";
 
 /**
  * 캡션 한 번의 결과.
