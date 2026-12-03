@@ -69,12 +69,12 @@ const ASSETS: Readonly<Record<Character, ModelAsset>> = {
     // 트래픽 제한이 있어 상용 전 커스텀 도메인은 소유자가 정한다), 예비 경로 Hugging Face.
     // 실측(2026-11-21, curl): R2 200 · Content-Length 1241435520 · Range 206.
     // 크기·지문은 옆 저장소 terrarium EXP-013~015에서 확정한 값이다.
-    url: "https://pub-9ba5686e50794962939808ea062b7deb.r2.dev/models/pocketlog-diary/v1.0.0/pocketlog-diary-v1.0.0.gguf",
+    url: "https://pub-9ba5686e50794962939808ea062b7deb.r2.dev/models/pocketlog-diary/v3.0.0/pocketlog-diary-v3.0.0.gguf",
     fallbackUrl:
-      "https://huggingface.co/mrtint0729/kanana-1.5-2.1b-diary-dpo-gguf/resolve/model-v1.0.0/pocketlog-diary-v1.0.0.gguf",
-    // 147 — 정본 교체 준비: terrarium v3.0.0-rc6(kanana v6.7 DPO, IQ4_NL, 조건부 승인).
-    // ⚠️ 위 두 주소는 아직 v1.0.0 파일이다. 이 크기·지문과 맞지 않으므로, R2·HF에 rc6를 올리고
-    // 주소를 바꾸기 전에는 main에 합치거나 배포하지 않는다(새 설치는 검증 실패, 기존 설치는 다시 받기).
+      "https://huggingface.co/mrtint0729/kanana-1.5-2.1b-diary-dpo-gguf/resolve/model-v3.0.0/pocketlog-diary-v3.0.0.gguf",
+    // 147 — terrarium v3.0.0-rc6(kanana v6.7 DPO, IQ4_NL) 정본, 태그 model-v3.0.0. terrarium 실측
+    // (2026-12-04): R2·HF 모두 200 · Content-Length 1252273184 · Range 206 · 전체 MD5 일치.
+    // 옛 v1.0.0을 받아 둔 기기는 검증 기록의 지문이 이 md5와 달라 다시 받는다(130).
     expectedBytes: 1_252_273_184,
     md5: "040c071f1432630f9960d69d2ab44229",
   },
