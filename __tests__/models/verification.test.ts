@@ -8,6 +8,7 @@
  * 사실상 판정되지 않는다.
  */
 
+import { assetFor } from "../../src/models/roster";
 import { settleExistingFile, verifyDownloaded } from "../../src/models/verification";
 import type { MetadataPort, ModelFilePort } from "../../src/models/port";
 
@@ -182,5 +183,34 @@ describe("이미 있는 파일 정리 — 같은 크기·다른 지문", () => {
     );
     expect(result).toBe("ready");
     expect(removed).toEqual([]);
+  });
+});
+
+// 147 — v1.0.0을 받아 둔 기기. 새 정본은 더 커서 130의 지문 비교가 아니라 크기 불일치 갈래를 탄다.
+describe("이미 있는 파일 정리 — v1.0.0을 받아 둔 기기에서 지금 로스터", () => {
+  it("준비됨이 아니고 옛 검증 기록을 지운 뒤 받으러 간다", async () => {
+    const OLD = { bytes: 1_241_435_520, md5: "0de25a2d5cf36d7e6b8ba1da968436ff" };
+    let raw: string | null = JSON.stringify({
+      verdicts: [{ assetKey: "a1", verifiedMd5: OLD.md5, verifiedBytes: OLD.bytes, passed: true }],
+      paused: [],
+      segmented: [],
+    });
+    const metadata: MetadataPort = {
+      async read() {
+        return raw;
+      },
+      async writeAtomically(c: string) {
+        raw = c;
+      },
+    };
+    const asset = assetFor("quiet");
+
+    const result = await settleExistingFile(
+      { files: filePort(OLD.bytes, OLD.md5), metadata },
+      { assetKey: asset.key, expectedBytes: asset.expectedBytes, expectedMd5: asset.md5 },
+    );
+
+    expect(result).toBe("download");
+    expect(JSON.parse(raw ?? "null").verdicts).toEqual([]);
   });
 });
