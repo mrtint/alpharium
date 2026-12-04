@@ -9,14 +9,15 @@
 > 이 문서에는 오래 유지되는 것만 둔다 — 버전·수치·기기·검증 상태·실측 조건·과제 번호처럼 금방 낡는
 > 정보는 적지 않고, 그것을 담는 문서로 연결한다.
 
-| 알고 싶은 것                         | 문서                                                                                 |
-| ------------------------------------ | ------------------------------------------------------------------------------------ |
-| 무엇을 지켜야 하는가 (헌법)          | [.specify/memory/constitution.md](.specify/memory/constitution.md)                   |
-| 지금 상태·실측 규칙·도구 사용법      | [AGENTS.md](AGENTS.md)                                                               |
-| 자동 쓰기가 언제 되고 안 되는가      | [docs/background-write-conditions.md](docs/background-write-conditions.md)           |
-| 진행 예정 과제와 완료 이력           | [docs/roadmap/README.md](docs/roadmap/README.md) — 과제별 상세는 `specs/NNN-*/`      |
-| 디자인 시스템과 토큰                 | [design/DESIGN.md](design/DESIGN.md)                                                 |
-| 의존성·버전·실행 환경                | [package.json](package.json), [app.json](app.json)                                   |
+| 알고 싶은 것                    | 문서                                                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 무엇을 지켜야 하는가 (헌법)     | [.specify/memory/constitution.md](.specify/memory/constitution.md)                                                                           |
+| 지금 상태·실측 규칙·도구 사용법 | [AGENTS.md](AGENTS.md)                                                                                                                       |
+| 자동 쓰기가 언제 되고 안 되는가 | [docs/background-write-conditions.md](docs/background-write-conditions.md)                                                                   |
+| 진행 예정 과제                  | [GitHub Issues의 `task` 라벨](https://github.com/mrtint/alpharium/issues?q=is%3Aissue+is%3Aopen+label%3Atask) — 과제별 상세는 `specs/NNN-*/` |
+| 옮기기 전의 완료 이력           | [docs/roadmap/README.md](docs/roadmap/README.md)                                                                                             |
+| 디자인 시스템과 토큰            | [design/DESIGN.md](design/DESIGN.md)                                                                                                         |
+| 의존성·버전·실행 환경           | [package.json](package.json), [app.json](app.json)                                                                                           |
 
 저장소 이름(`alpharium`)만 옛 이름이다. 앱 이름은 Pocketlog, 패키지는 `com.a810labs.pocketlog`다.
 
@@ -73,7 +74,7 @@ src/        제품 코드 — 자리별 책임은 AGENTS.md 「코드를 어디�
 __tests__/  기기 불필요 테스트
 .maestro/   실기기·시뮬레이터 e2e 흐름
 specs/      기능별 스펙·계약·실측 기록
-docs/       로드맵, 자동 쓰기 조건표, e2e 문서 등
+docs/       자동 쓰기 조건표, e2e 문서, 모델 의견서, 옛 완료 이력 등
 design/     디자인 정본(토큰·아이콘)과 디자인 시스템 규칙
 site/       개인정보처리방침·지원 등 정적 웹페이지 (GitHub Pages)
 store/      스토어 등록 에셋 — 앱 번들에 들어가지 않는다
