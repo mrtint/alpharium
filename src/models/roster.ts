@@ -69,11 +69,14 @@ const ASSETS: Readonly<Record<Character, ModelAsset>> = {
     // 트래픽 제한이 있어 상용 전 커스텀 도메인은 소유자가 정한다), 예비 경로 Hugging Face.
     // 실측(2026-11-21, curl): R2 200 · Content-Length 1241435520 · Range 206.
     // 크기·지문은 옆 저장소 terrarium EXP-013~015에서 확정한 값이다.
-    url: "https://pub-9ba5686e50794962939808ea062b7deb.r2.dev/models/pocketlog-diary/v1.0.0/pocketlog-diary-v1.0.0.gguf",
+    url: "https://pub-9ba5686e50794962939808ea062b7deb.r2.dev/models/pocketlog-diary/v3.0.0/pocketlog-diary-v3.0.0.gguf",
     fallbackUrl:
-      "https://huggingface.co/mrtint0729/kanana-1.5-2.1b-diary-dpo-gguf/resolve/model-v1.0.0/pocketlog-diary-v1.0.0.gguf",
-    expectedBytes: 1_241_435_520,
-    md5: "0de25a2d5cf36d7e6b8ba1da968436ff",
+      "https://huggingface.co/mrtint0729/kanana-1.5-2.1b-diary-dpo-gguf/resolve/model-v3.0.0/pocketlog-diary-v3.0.0.gguf",
+    // 147 — terrarium v3.0.0-rc6(kanana v6.7 DPO, IQ4_NL) 정본, 태그 model-v3.0.0. terrarium 실측
+    // (2026-12-04): R2·HF 모두 200 · Content-Length 1252273184 · Range 206 · 전체 MD5 일치.
+    // 옛 v1.0.0을 받아 둔 기기는 검증 기록의 지문이 이 md5와 달라 다시 받는다(130).
+    expectedBytes: 1_252_273_184,
+    md5: "040c071f1432630f9960d69d2ab44229",
   },
   // 037(헌법 1.6.0): a2(exaone)·a3(hyperclovax)·a4(qwen3)·a5(gemma3)가
   // 로스터를 나갔다. 자동 생성에 부적합이 실측으로 확정됐다 —

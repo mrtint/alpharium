@@ -128,6 +128,9 @@ const E2_RULES: readonly string[] = [
   "너는 주인의 주머니나 가방 속에서 하루를 보내서, 사진에 담긴 장면만 보고 이야기한다.",
   "일기에는 네가 본 사진의 장면과 그것을 보며 든 마음을 적는다. 마음에 남은 장면은 떠오르는 마음을 한두 문장 더 풀어 쓴다.",
   "주인의 마음은 '주인도 ~했을 것 같아요'처럼 한 번만 짐작한다. 기록에 없는 장소 이름, 사람, 물건, 사건은 쓰지 않는다.",
+  // 147 — terrarium v3.0.0-rc6(EXP-042)의 장소-장면 분리 줄. 장소 이름이 실내 사진에 바깥 풍경을
+  // 붙이던 것(rc5 장소-장면 붙임 29건)을 막는다. 날의 갈래와 무관하게 모든 날에 들어간다.
+  "장소 이름은 사진이 그 근처에서 찍혔다는 뜻일 뿐이니, 실내 사진에 바깥 풍경이나 야외 분위기를 보태지 않는다.",
 ];
 
 /**
@@ -155,6 +158,32 @@ function speakerHeadLine(name: string): string {
 const E_TONE: Readonly<Record<Character, string>> = {
   quiet: "서정적이며 담담하게 쓴다. 본문은 여덟 문장쯤, 사백 자 안팎으로 쓴다.",
 };
+
+/**
+ * 본 장면 있는 날의 톤 줄 — 읽은 장면 수(`vision.captions.length`)로 분량을 고른다 (147).
+ *
+ * terrarium v3.0.0-rc6(EXP-042)의 제안이다 — 장면이 적은 날에 여덟 문장을 채우려 지어내던
+ * 것을 줄인다(분량 적중 14/18). 구간 경계(1~2·3~5·6~8장)는 사진 상한 8장에 맞춘 사람이 정한
+ * 값이다. **본 장면 없는 날(zero·unread·unseen)은 `E_TONE` 그대로다** — 꼬리가 분량을 정한다.
+ * 값이 없는 캐릭터는 `E_TONE`으로 돌아간다.
+ */
+const E_TONE_BY_SCENES: Readonly<Partial<Record<Character, readonly [string, string, string]>>> = {
+  quiet: [
+    "서정적이며 담담하게 쓴다. 본문은 서너 문장, 백오십~이백 자 안팎으로 짧게 쓴다.",
+    "서정적이며 담담하게 쓴다. 본문은 대여섯 문장, 이백오십~삼백 자 안팎으로 쓴다.",
+    "서정적이며 담담하게 쓴다. 본문은 일곱~여덟 문장, 삼백~삼백팔십 자 안팎으로 압축해 쓴다.",
+  ],
+};
+
+/** 그 날의 톤 줄. 없으면 빈 문자열(줄을 넣지 않는다). */
+function toneLineFor(character: Character, kind: DayKind, vision?: PhotoVision): string {
+  const buckets = E_TONE_BY_SCENES[character];
+  if (kind === "scenes" && buckets !== undefined && vision !== undefined) {
+    const n = vision.captions.length;
+    return buckets[n <= 2 ? 0 : n <= 5 ? 1 : 2];
+  }
+  return E_TONE[character] ?? "";
+}
 
 /**
  * 언어 줄 둘째 문장 (061). 캡션은 영어로 온다(011) — 그대로 옮긴 영어 조각이 본문에
@@ -351,7 +380,6 @@ function nameLine(character: Character, customNames: CustomNames): string {
  * 저하로만 나타나 오류가 없다).
  */
 function fixedHead(character: Character, customNames: CustomNames): string[] {
-  const language = LANGUAGE[character];
   const name = displayNameOf(character, customNames);
 
   // 036·061 — 한국어 캐릭터는 문장형 머리. chinese·english는 현행(아래).
@@ -361,14 +389,7 @@ function fixedHead(character: Character, customNames: CustomNames): string[] {
       // 셋의 접두사가 이름 말고는 같아진다. 첫 줄은 호칭 + 휴대폰 정체가 한 줄이다.
       speakerHeadLine(name),
       ...E2_RULES,
-      // 톤 줄 — quiet만 값이 있다(§3.1). 빈 문자열이면 원소 자체가 안 들어가
-      // `\n\n`(빈 줄)이 생기지 않는다(contracts E8).
-      ...(E_TONE[character] ? [E_TONE[character]] : []),
-      // 061 — 제목 지시(036 `E2_TITLE`)가 없다. 제목을 먼저 쓰게 한 것이 제목 추출 실패
-      // 93%의 원인이었다(REPORT §2.3) — 제목은 판정 통과 뒤 따로 묻는다(`titleQuestion()`).
-      "",
-      languageLine(language),
-      "",
+      // 147 — 접두사는 여기까지다. 톤 줄이 날마다 달라져(`toneLineFor`) 그 앞에서 끊는다(018 P8).
     ];
   }
 
@@ -377,9 +398,19 @@ function fixedHead(character: Character, customNames: CustomNames): string[] {
     nameLine(character, customNames),
     TITLE_INSTRUCTION,
     "",
-    `${language}로 써라.`,
+    `${LANGUAGE[character]}로 써라.`,
     "",
   ];
+}
+
+/**
+ * 머리의 나머지 — 톤 줄 · 빈 줄 · 언어 줄 · 빈 줄 (한국어 캐릭터만, 147).
+ *
+ * 톤 줄이 빈 문자열이면 원소 자체가 안 들어가 `\n\n`이 생기지 않는다(contracts E8).
+ * 061 — 제목 지시가 없다. 제목은 판정 통과 뒤 따로 묻는다(`titleQuestion()`).
+ */
+function headRest(character: Character, tone: string): string[] {
+  return [...(tone ? [tone] : []), "", languageLine(LANGUAGE[character]), ""];
 }
 
 /**
@@ -520,7 +551,9 @@ export function instructionLines(request: DiaryRequest, vision?: PhotoVision): s
     const kind = dayKindOf(request, vision);
     return [
       ...E2_RULES,
-      ...(E_TONE[request.character] ? [E_TONE[request.character]] : []),
+      ...(toneLineFor(request.character, kind, vision)
+        ? [toneLineFor(request.character, kind, vision)]
+        : []),
       ...sentenceInstructionLines(request, vision, kind),
       titleQuestionFor(kind),
       languageLine(LANGUAGE[request.character]),
@@ -1043,6 +1076,7 @@ export function buildPrompt(request: DiaryRequest, vision?: PhotoVision): string
     return [
       // 018 — promptPrefix()와 같은 배열에서 나온다(contracts/prompt-prefix.md P9).
       ...head,
+      ...headRest(request.character, toneLineFor(request.character, kind, vision)),
       ...sentenceSignalLines(request, vision, kind),
       "",
       tailFor(kind, request.signals.date),

@@ -107,8 +107,17 @@ const HEAD_RULES = [
   "너는 주인의 주머니나 가방 속에서 하루를 보내서, 사진에 담긴 장면만 보고 이야기한다.",
   "일기에는 네가 본 사진의 장면과 그것을 보며 든 마음을 적는다. 마음에 남은 장면은 떠오르는 마음을 한두 문장 더 풀어 쓴다.",
   "주인의 마음은 '주인도 ~했을 것 같아요'처럼 한 번만 짐작한다. 기록에 없는 장소 이름, 사람, 물건, 사건은 쓰지 않는다.",
-  TONE_LINE,
+  // 147 — terrarium v3.0.0-rc6 장소-장면 분리 줄
+  "장소 이름은 사진이 그 근처에서 찍혔다는 뜻일 뿐이니, 실내 사진에 바깥 풍경이나 야외 분위기를 보태지 않는다.",
 ];
+/** 147 — 본 장면 있는 날의 톤 줄(읽은 장면 1~2·3~5·6~8장). */
+const SCENE_TONE = [
+  "서정적이며 담담하게 쓴다. 본문은 서너 문장, 백오십~이백 자 안팎으로 짧게 쓴다.",
+  "서정적이며 담담하게 쓴다. 본문은 대여섯 문장, 이백오십~삼백 자 안팎으로 쓴다.",
+  "서정적이며 담담하게 쓴다. 본문은 일곱~여덟 문장, 삼백~삼백팔십 자 안팎으로 압축해 쓴다.",
+] as const;
+/** 기록 앞의 머리 줄 수 — 접두사 + 톤 줄·빈 줄·언어 줄·빈 줄(147). */
+const HEAD_LEN = HEAD_RULES.length + 1 + 4;
 const LANGUAGE_LINE = "한국어로 써라. 영어로 적힌 장면도 한국어로 풀어 쓴다.";
 const headLine = (name: string, particle: string) =>
   `너는 '${name}'${particle} 불리는, 주인의 휴대폰이다. 하루가 끝나면 그날 본 것으로 일기를 쓴다. 이 글의 '나'는 휴대폰이지 주인이 아니다.`;
@@ -170,10 +179,16 @@ const twoCaptions = () => ({
 /* ═══════════════════ E1 — 머리 (061 지시서 §1) ═══════════════════ */
 
 describe("E1 — 한국어 캐릭터 머리 다섯 줄", () => {
-  it("promptPrefix('quiet')가 호칭 줄 + 머리 넷 + 빈 줄 + 언어 줄 + 빈 줄이다 (글자 그대로)", () => {
-    expect(promptPrefix("quiet").split("\n")).toEqual([
+  it("promptPrefix('quiet')가 호칭 줄 + 규칙 넷이다 — 톤 줄 앞에서 끊는다 (147, 글자 그대로)", () => {
+    expect(promptPrefix("quiet").split("\n")).toEqual([headLine("금동이", "라"), ...HEAD_RULES]);
+  });
+
+  it("147 — 프롬프트 머리는 접두사 + 톤 줄 + 빈 줄 + 언어 줄 + 빈 줄이다", () => {
+    const p = buildPrompt(req(EMPTY, "quiet")).split("\n");
+    expect(p.slice(0, HEAD_LEN)).toEqual([
       headLine("금동이", "라"),
       ...HEAD_RULES,
+      TONE_LINE,
       "",
       LANGUAGE_LINE,
       "",
@@ -362,7 +377,7 @@ describe("E9 — 꼬리는 날의 갈래 넷", () => {
     ];
     for (const [s, why, mine] of cases) {
       const p = buildPrompt(req(s, "quiet", OPEN));
-      const record = p.split("\n").slice(promptPrefix("quiet").split("\n").length);
+      const record = p.split("\n").slice(HEAD_LEN);
       expect(record[0]).toBe(S_DAY_OPEN);
       expect(lastLine(p)).toBe(noSceneTail(why, mine));
       expect(p).not.toContain(B_OPEN);
@@ -377,7 +392,7 @@ describe("E9 — 꼬리는 날의 갈래 넷", () => {
 
   it("본 장면 있는 날이 안 끝났으면 S_DAY_OPEN이 기록 맨 위에 남는다 (원본 코드가 이긴다, research R2)", () => {
     const p = buildPrompt(req(TRUNCATED, "quiet", OPEN), twoCaptions());
-    const record = p.split("\n").slice(promptPrefix("quiet").split("\n").length);
+    const record = p.split("\n").slice(HEAD_LEN);
     expect(record[0]).toBe(S_DAY_OPEN);
     expect(record[1]).toBe(SIG_HEAD);
     expect(lastLine(p)).toBe(SCENE_TAIL);
@@ -452,7 +467,7 @@ describe("T — 첫 문장 틀은 날짜로 하나 (077)", () => {
  */
 
 describe("V5 — 원본 케이스의 기록·꼬리", () => {
-  const record = (p: string) => p.split("\n").slice(promptPrefix("quiet").split("\n").length);
+  const record = (p: string) => p.split("\n").slice(HEAD_LEN);
   const PLACES_UNKNOWN = {
     kind: "unknown",
     reason: "사진을 보지 못해 좌표를 물을 수 없다",
@@ -639,6 +654,7 @@ describe("E5 — instructionLines 한국어 분기 (원본 행과 같은 순서)
     };
     expect(instructionLines(req(TRUNCATED, "quiet", OPEN), vision)).toEqual([
       ...HEAD_RULES,
+      SCENE_TONE[0],
       S_DAY_OPEN,
       S_TRUNCATED,
       S_PLACES,
@@ -652,6 +668,7 @@ describe("E5 — instructionLines 한국어 분기 (원본 행과 같은 순서)
   it("본 장면 없는 날: 머리 넷 → (안 끝났으면 S_DAY_OPEN) → 제목 질문 → 언어 줄 → 꼬리", () => {
     expect(instructionLines(req(EMPTY, "quiet", OPEN))).toEqual([
       ...HEAD_RULES,
+      TONE_LINE,
       S_DAY_OPEN,
       TITLE_ASK,
       LANGUAGE_LINE,
@@ -659,6 +676,7 @@ describe("E5 — instructionLines 한국어 분기 (원본 행과 같은 순서)
     ]);
     expect(instructionLines(req(EMPTY, "quiet"))).toEqual([
       ...HEAD_RULES,
+      TONE_LINE,
       TITLE_ASK,
       LANGUAGE_LINE,
       noSceneTail(WHY.zero, MINE.zero),
@@ -747,8 +765,27 @@ describe("E4/P8 — buildPrompt가 promptPrefix로 시작한다 (날의 갈래 �
 /* ═══════════════════ E8 — 톤 줄 캐릭터별 (조건부 spread) ═══════════════════ */
 
 describe("E8 — 톤 줄은 quiet만", () => {
-  it("quiet 머리의 다섯째 줄이 톤 줄이다", () => {
-    expect(promptPrefix("quiet").split("\n")[4]).toBe(TONE_LINE);
+  it("본 장면 없는 날은 머리의 여섯째 줄이 종전 톤 줄이다 (147 — 현행 유지)", () => {
+    for (const s of [EMPTY, TRUNCATED, UNSEEN]) {
+      expect(buildPrompt(req(s, "quiet")).split("\n")[5]).toBe(TONE_LINE);
+    }
+  });
+
+  it("147 — 본 장면 있는 날은 읽은 장면 수로 톤 줄을 고른다 (1~2·3~5·6~8)", () => {
+    const visionOf = (n: number) => ({
+      captions: Array.from({ length: n }, (_, i) => caption(9 + i, "A desk.")),
+      considered: n,
+      available: n,
+      unreadable: 0,
+    });
+    const expected = [0, 0, 1, 1, 1, 2, 2, 2];
+    for (let n = 1; n <= 8; n++) {
+      const request = req(TRUNCATED, "quiet");
+      const tone = SCENE_TONE[expected[n - 1]];
+      expect(buildPrompt(request, visionOf(n)).split("\n")[5]).toBe(tone);
+      expect(instructionLines(request, visionOf(n))).toContain(tone);
+      expect(buildPrompt(request, visionOf(n))).not.toContain(TONE_LINE);
+    }
   });
 
   // 037 — 톤 줄이 없는 캐릭터가 로스터에 없다. `E_TONE`이 빈 문자열이면 그 줄을

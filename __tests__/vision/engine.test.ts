@@ -234,6 +234,22 @@ describe("caption — 한 장씩 읽는다 (FR-001a)", () => {
     expect(params.media_paths).toEqual(["/photo/1.jpg"]);
   });
 
+  // 147 — terrarium rc6의 V1 문안은 채택하지 않았다. 실기기에서 질문을 되풀이하거나
+  // 조언을 지어냈다(docs/model-review/2026-12-02-v3.0.0-rc6.md 8·11절).
+  it("캡션 질문은 V0 문안이다 (글자 그대로)", async () => {
+    const calls: Call[] = [];
+    const engine = createVisionEngine(loaderFor(calls), paths);
+    await engine.load("quick");
+    await engine.caption("/photo/1.jpg");
+
+    const params = calls.find((c) => c.kind === "completion")?.detail as {
+      messages: { role: string; content: string }[];
+    };
+    expect(params.messages).toEqual([
+      { role: "user", content: "Describe what is visible in this photo in one short sentence." },
+    ]);
+  });
+
   it("content를 먼저 본다 — 005가 실기기에서 배운 것", async () => {
     const calls: Call[] = [];
     const engine = createVisionEngine(

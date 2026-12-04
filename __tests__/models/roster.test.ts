@@ -45,13 +45,14 @@ describe("로스터 — 캐릭터와 모델 자산의 매핑", () => {
     const asset = assetFor("quiet");
     expect(asset.key).toBe("a1");
     expect(asset.url).toBe(
-      "https://pub-9ba5686e50794962939808ea062b7deb.r2.dev/models/pocketlog-diary/v1.0.0/pocketlog-diary-v1.0.0.gguf",
+      "https://pub-9ba5686e50794962939808ea062b7deb.r2.dev/models/pocketlog-diary/v3.0.0/pocketlog-diary-v3.0.0.gguf",
     );
     expect(asset.fallbackUrl).toBe(
-      "https://huggingface.co/mrtint0729/kanana-1.5-2.1b-diary-dpo-gguf/resolve/model-v1.0.0/pocketlog-diary-v1.0.0.gguf",
+      "https://huggingface.co/mrtint0729/kanana-1.5-2.1b-diary-dpo-gguf/resolve/model-v3.0.0/pocketlog-diary-v3.0.0.gguf",
     );
-    expect(asset.expectedBytes).toBe(1_241_435_520);
-    expect(asset.md5).toBe("0de25a2d5cf36d7e6b8ba1da968436ff");
+    // 147 — terrarium v3.0.0-rc6 정본(EXP-042, 태그 model-v3.0.0).
+    expect(asset.expectedBytes).toBe(1_252_273_184);
+    expect(asset.md5).toBe("040c071f1432630f9960d69d2ab44229");
   });
 
   // R2 — 크기를 모르면 공간 판정도 완료 판정도 불가능하다
