@@ -188,8 +188,10 @@ describe("이미 있는 파일 정리 — 같은 크기·다른 지문", () => {
 
 // 147 — v1.0.0을 받아 둔 기기. 새 정본은 더 커서 130의 지문 비교가 아니라 크기 불일치 갈래를 탄다.
 describe("이미 있는 파일 정리 — v1.0.0을 받아 둔 기기에서 지금 로스터", () => {
-  it("준비됨이 아니고 옛 검증 기록을 지운 뒤 받으러 간다", async () => {
+  // 남기면 받기 전 공간 판정이 새 크기 전체를 추가 여유로 요구해, 공간이 빠듯한 기기가 받기 화면에 갇힌다.
+  it("준비됨이 아니고 옛 파일과 검증 기록을 지운 뒤 받으러 간다", async () => {
     const OLD = { bytes: 1_241_435_520, md5: "0de25a2d5cf36d7e6b8ba1da968436ff" };
+    const removed: string[] = [];
     let raw: string | null = JSON.stringify({
       verdicts: [{ assetKey: "a1", verifiedMd5: OLD.md5, verifiedBytes: OLD.bytes, passed: true }],
       paused: [],
@@ -206,11 +208,48 @@ describe("이미 있는 파일 정리 — v1.0.0을 받아 둔 기기에서 지�
     const asset = assetFor("quiet");
 
     const result = await settleExistingFile(
-      { files: filePort(OLD.bytes, OLD.md5), metadata },
+      {
+        files: {
+          ...filePort(OLD.bytes, OLD.md5),
+          async remove(key) {
+            removed.push(key);
+          },
+        },
+        metadata,
+      },
       { assetKey: asset.key, expectedBytes: asset.expectedBytes, expectedMd5: asset.md5 },
     );
 
     expect(result).toBe("download");
+    expect(removed).toEqual([asset.key]);
     expect(JSON.parse(raw ?? "null").verdicts).toEqual([]);
+  });
+
+  // 받다 만 작은 파일(통과 기록 없음)은 옛 버전이라고 말할 근거가 없다 — 지우지 않는다.
+  it("통과 기록이 없는 작은 파일은 지우지 않는다", async () => {
+    const removed: string[] = [];
+    const metadata: MetadataPort = {
+      async read() {
+        return null;
+      },
+      async writeAtomically() {},
+    };
+    const asset = assetFor("quiet");
+
+    const result = await settleExistingFile(
+      {
+        files: {
+          ...filePort(1_000, "partial"),
+          async remove(key) {
+            removed.push(key);
+          },
+        },
+        metadata,
+      },
+      { assetKey: asset.key, expectedBytes: asset.expectedBytes, expectedMd5: asset.md5 },
+    );
+
+    expect(result).toBe("download");
+    expect(removed).toEqual([]);
   });
 });

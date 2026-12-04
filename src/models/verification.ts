@@ -110,21 +110,10 @@ export async function settleExistingFile(
   });
   if (readiness.kind === "ready") return "ready";
 
-  // 기준 크기가 없으면 견줄 것이 없다 — 없는 기준으로 판정하지 않는다(readiness.ts 3번과 같은 규칙).
-  if (target.expectedBytes <= 0 || file.bytes !== target.expectedBytes) {
-    // 구간 받기는 파일을 자르지 않으므로 기준보다 큰 파일은 받아도 작아지지 않는다 — 두면 검증 실패와 다시 받기가 끝없이 돈다.
-    if (target.expectedBytes > 0 && (file.bytes ?? 0) > target.expectedBytes) {
-      await ports.files.remove(target.assetKey);
-    }
-    // 남은 기록을 두면 받는 도중에 죽은 파일의 크기가 기준에 닿는 순간 지문 없이 「준비됨」이 된다.
-    if (verdictFor(state, target.assetKey) !== null) {
-      await mutateState(ports.metadata, (fresh) => withoutAsset(fresh, target.assetKey));
-    }
-    return "download";
-  }
-
   // 130 — 옛 기준 지문으로 통과한 기록이면 옛 버전 파일이다. 지문을 다시 계산하지 않고
   // (1.2GB를 읽어 봐야 옛 지문이 나올 뿐이다) 파일과 기록을 지운 뒤 다시 받는다.
+  // 크기를 보기 전에 가른다 — 새 정본보다 작은 옛 파일을 남기면 받기 전 공간 판정이 새 크기 전체를 추가 여유로
+  // 요구해, 공간이 빠듯한 기기가 받기 화면에서 벗어나지 못한다.
   const recorded = verdictFor(state, target.assetKey);
   if (
     recorded !== null &&
@@ -135,6 +124,19 @@ export async function settleExistingFile(
   ) {
     await ports.files.remove(target.assetKey);
     await mutateState(ports.metadata, (fresh) => withoutAsset(fresh, target.assetKey));
+    return "download";
+  }
+
+  // 기준 크기가 없으면 견줄 것이 없다 — 없는 기준으로 판정하지 않는다(readiness.ts 3번과 같은 규칙).
+  if (target.expectedBytes <= 0 || file.bytes !== target.expectedBytes) {
+    // 구간 받기는 파일을 자르지 않으므로 기준보다 큰 파일은 받아도 작아지지 않는다 — 두면 검증 실패와 다시 받기가 끝없이 돈다.
+    if (target.expectedBytes > 0 && (file.bytes ?? 0) > target.expectedBytes) {
+      await ports.files.remove(target.assetKey);
+    }
+    // 남은 기록을 두면 받는 도중에 죽은 파일의 크기가 기준에 닿는 순간 지문 없이 「준비됨」이 된다.
+    if (verdictFor(state, target.assetKey) !== null) {
+      await mutateState(ports.metadata, (fresh) => withoutAsset(fresh, target.assetKey));
+    }
     return "download";
   }
 
