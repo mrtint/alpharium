@@ -4,19 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>포켓로그</title>
+<meta name="description" content="주인의 휴대폰이 화자가 되어, 그날 찍힌 사진으로 하루를 일기로 쓰는 앱 포켓로그.">
+<!--
+  150 — 랜딩 페이지. 앱이 실제로 하는 일만 쓴다(헌법 원칙 V). 문장의 근거는 아래 주석이고,
+  계약은 specs/150-landing-page/contracts/landing-page.md (__tests__/design/landing.test.ts).
+  화면 네 장의 촬영 조건: docs/superpowers/specs/2026-12-05-landing-page-design.md 「스크린샷」.
+-->
 <link rel="stylesheet" href="assets/tokens.css">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<main class="page doc">
-  <h1>포켓로그</h1>
-  <p>휴대폰이 화자가 되어 그날의 사진으로 하루를 일기로 쓰는 앱입니다.</p>
+<main class="page doc wide">
+  <div class="brand"><img src="assets/img/icon.png" alt="" width="40" height="40"><span>포켓로그</span></div>
+
+  <header class="hero">
+    <div>
+      <div class="mark"></div>
+      <h1>휴대폰이 쓰는 나의 하루</h1>
+      <!-- 근거: 헌법 「이 앱이 무엇인가」, store/ko/full.txt -->
+      <p>포켓로그는 사람이 쓰는 일기가 아닙니다. 주인의 휴대폰이 화자가 되어, 그날 찍힌 사진으로 하루를 일기로 씁니다.</p>
+      <p>휴대폰은 주머니와 가방 속에 있어서 세상을 조금밖에 보지 못해요. 그래서 정확한 기록이 아니라 「휴대폰이 본 하루」예요. 틀리거나 엉뚱한 구석이 있을 수 있어요.</p>
+      <!-- 근거: 2026-12-05 이슈 #331 — 내부 테스트·TestFlight 단계. 출시하면 이 줄을 고친다 -->
+      <p class="meta">아직 정식 출시 전이에요. 지금은 시험 배포 중입니다.</p>
+    </div>
+    <figure class="shot">
+      <img src="assets/img/written.png" width="270" height="576" alt="쓴 날 화면. 12월 4일 「연못과 좁은 골목」이라는 제목 아래 눈 내린 골목 사진과 휴대폰이 쓴 일기가 있다.">
+      <figcaption>그날의 사진과 휴대폰이 쓴 일기</figcaption>
+    </figure>
+  </header>
+
+  <section class="step">
+    <div>
+      <h2><span class="num">1</span> 평소처럼 사진을 찍어요</h2>
+      <!-- 근거: store/ko/full.txt, 129 [코드](src/signals/camera-only.ts) — 화면 캡처는 거르지만 iPhone은 저장한 사진을 가르지 못해 카메라 사진이라고 단정하지 않는다. 053 홈의 재료 -->
+      <p>그날 찍은 사진이 일기의 재료예요. 화면 캡처는 쓰지 않아요. 아직 일기를 안 쓴 날에는 홈에서 사진이 몇 장, 사진이 찍힌 자리가 몇 곳인지 보여요.</p>
+    </div>
+    <figure class="shot"><img src="assets/img/home.png" width="270" height="576" loading="lazy" alt="홈 화면. 12월 4일을 골랐고 사진 5장, 장소 5곳이라고 적혀 있으며 아래에 「일기 쓰기」 단추가 있다."></figure>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2><span class="num">2</span> 휴대폰이 씁니다</h2>
+      <!-- 근거: 헌법 원칙 I, 054 [코드] 쓰는 중 화면, 085·086 지원 FAQ auto-write -->
+      <p>「일기 쓰기」를 누르면 휴대폰 안에서 사진을 보고 글을 씁니다. 시간이 걸려요. 사진이 많을수록 더 걸려요.</p>
+      <p>자동으로 쓰기를 켜 두면 정한 시각쯤 「쓸 차례」 알림이 오고, 휴대폰이 먼저 써 두기도 해요.</p>
+    </div>
+    <figure class="shot"><img src="assets/img/writing.png" width="270" height="576" loading="lazy" alt="쓰는 중 화면. 「글을 쓰는 중」이라는 안내와 「그만두기」 단추가 있다."></figure>
+  </section>
+
+  <section class="step">
+    <div>
+      <h2><span class="num">3</span> 사진이 찍힌 자리를 지도로 봐요</h2>
+      <!-- 근거: 121·126·135 [코드] — 장소 이름·지도는 앱에 든 데이터, 설정 「장소 이름으로 보기」 -->
+      <p>사진에 위치 정보가 있으면, 쓴 날에 사진이 찍힌 자리를 지도 위에 이어 보여 줘요. 지도 배경은 한국 안에서만 그려지고, 아주 멀리 오간 날은 점과 선만 보여요. 장소 이름은 앱에 함께 든 지도 자료에서 찾고, 설정에서 끌 수 있어요.</p>
+    </div>
+    <figure class="shot"><img src="assets/img/map.png" width="270" height="576" loading="lazy" alt="지도 화면. 망원동, 서울숲, 양수리라고 적힌 번호 표시가 선으로 이어져 있고 아래에 일기가 있다."></figure>
+  </section>
+
+  <section class="summary">
+    <h2>휴대폰 안에서 써요</h2>
+    <!-- 근거: site/privacy/index.html summary·on-device·outbound·retention — 방침보다 넓게 말하지 않는다 -->
+    <p>사진을 읽는 일도, 일기를 쓰는 일도 휴대폰 안에서 이뤄져요. 사진과 일기는 서버로 보내지 않고, 계정도 없어요. 휴대폰의 백업에는 일기와 거기 담긴 위치가 함께 담길 수 있어요. 휴대폰 밖으로 나가는 것은 <a href="privacy/">개인정보처리방침</a>에 적어 두었어요.</p>
+  </section>
+
+  <section class="section">
+    <h2>알아 두세요</h2>
+    <!-- 근거: site/support/index.html download·uninstall -->
+    <ul>
+      <li>처음 실행할 때 일기를 쓰는 데 필요한 파일(약 1.7GB)을 받아요. Wi-Fi에서 받는 것이 좋아요.</li>
+      <li>일기는 휴대폰 안에 있어서, 앱을 지우면 일기도 함께 지워져요.</li>
+    </ul>
+  </section>
+
   <ul class="links">
     <li><a href="privacy/">개인정보처리방침</a></li>
     <li><a href="support/">도움말·문의</a></li>
     <li><a href="licenses/">오픈소스 라이선스</a></li>
   </ul>
+  <p class="meta">화면은 Android 휴대폰에서 시험용 표본 사진(CC0)에 임의로 정한 시각·위치를 넣어 찍었고, 일기는 그 휴대폰이 실제로 쓴 것이에요. 지도 데이터 © OpenStreetMap contributors (<a href="licenses/">라이선스</a>).</p>
 </main>
 </body>
 </html>

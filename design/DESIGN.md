@@ -77,7 +77,7 @@
 | `src/ui/components/Toggle.tsx` | 토글 |
 | `src/ui/components/ConstraintBand.tsx` | 제약 띠 — 쓰기 바 위의 한 줄 글자 + 채워진 버튼 하나(닫기 없음) |
 
-웹(`site/assets/site.css`)의 공용 클래스는 여섯이다:
+웹(`site/assets/site.css`)의 공용 클래스는 아래와 같다. 뒤의 일곱은 랜딩 페이지(`site/index.html`)만 쓴다:
 
 | 클래스 | 역할 |
 | --- | --- |
@@ -87,12 +87,20 @@
 | `.summary` | 한 줄 요약 상자 — `surface` 면 + `accent` 세로 막대 |
 | `.section` | 절 구분 — 위 구분선 + 간격 |
 | `.links` | 링크 목록 — 한 줄에 하나, 구분선으로 나눔 |
+| `.wide` | 랜딩 — `.page`를 넓힌다(최대 60rem) |
+| `.brand` | 랜딩 — 머리의 아이콘과 이름 |
+| `.hero` | 랜딩 — 첫 화면(글과 앱 화면), 아래 굵은 구분선 |
+| `.mark` | 랜딩 — 제목 위의 `accent` 표식 |
+| `.step` | 랜딩 — 작동 방식 한 단계(글과 앱 화면) |
+| `.num` | 랜딩 — 단계 번호(`display`, 고정 폭 숫자) |
+| `.shot` | 랜딩 — 앱 화면 이미지(최대 폭 270px, `border` 테두리, 캡션은 `textMuted`) |
 
 새 요소를 더하지 않고 기존 요소에 `class`만 붙인다. 정의되지 않은 클래스를 쓰면 테스트(`__tests__/design/site-hardcode.test.ts`)가 실패한다.
 
 ## 화면 유형별 패턴
 
-- **긴 글 문서 페이지(웹)**: `<main class="page doc">` 안에 h1(`display`) → `.meta` → 요약은 `<section class="summary">` → 나머지 절은 `<section class="section">`(h2 `title`, 안쪽 소절 h3). 링크는 `danger` 색 밑줄, 목록은 점 목록. 방침·지원·소개가 같은 틀이다(`site/privacy/index.html` 참고).
+- **긴 글 문서 페이지(웹)**: `<main class="page doc">` 안에 h1(`display`) → `.meta` → 요약은 `<section class="summary">` → 나머지 절은 `<section class="section">`(h2 `title`, 안쪽 소절 h3). 링크는 `danger` 색 밑줄, 목록은 점 목록. 방침·지원·라이선스가 같은 틀이다(`site/privacy/index.html` 참고).
+- **랜딩 페이지(웹, 150)**: `<main class="page doc wide">` 안에 `.brand` → `header.hero` → 번호가 붙은 `section.step` → `.summary` → `.section` → `.links` → `.meta`(촬영 조건·지도 출처). 좁은 폭은 한 열(글 → 화면), 46rem 이상은 좌우 배치이고 짝수 단계는 화면이 왼쪽이다. 앱 화면은 `site/assets/img/`에 두고 실기기에서 표본 사진으로 찍은 것만 쓰며 촬영 조건을 페이지에 밝힌다. 사용자의 사진·일기는 싣지 않는다. 스토어 링크·배지는 정식 출시 전에는 두지 않는다.
 - **설정 행(앱)**: 행 높이·여백·꼬리표는 `src/ui/SettingsScreen.tsx`와 `SETTINGS`(`src/ui/theme/tokens.ts`)가 정본이다. 라벨은 `body`, 값·꼬리표는 `caption`+`textMuted`, 누를 수 있는 행은 `›`로 알린다. 새 행도 같은 묶음 구조를 따른다.
 - **대화상자(앱)**: `src/ui/components/Dialog.tsx`의 `ConfirmDialog`·`DismissibleDialog`를 쓴다. 되돌릴 수 없는 동작의 버튼만 `danger`, 나머지는 accent다. 면은 직선, 버튼만 `RADIUS.control`.
 
@@ -160,4 +168,4 @@
 3. `npm test`·`npm run lint`. 정본↔생성물 동기(`tokens-sync`), 앱 값 불변(`app-values`), 대비(`contrast`)가 지켜 준다.
 4. 앱 값을 의도적으로 바꾸는 경우에만 `__tests__/design/fixtures/app-tokens-before.json`을 새 값으로 고치고, 이유를 스펙에 남긴다.
 
-이 시스템이 아직 다루지 않는 것: 앱 화면이 토큰·공용 부품을 벗어난 곳의 점검과 정리(후속 과제), 소개 페이지의 랜딩화(후속 과제).
+이 시스템이 아직 다루지 않는 것: 앱 화면이 토큰·공용 부품을 벗어난 곳의 점검과 정리(후속 과제).
