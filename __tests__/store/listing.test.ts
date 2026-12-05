@@ -44,6 +44,10 @@ const MODEL_IDENTIFIER = new RegExp(
   "i",
 );
 
+/** 152 — 두 번째 스크린샷이 지도라 설명문도 말한다 */
+const MAP_SENTENCE =
+  "위치 정보가 있는 사진은 찍힌 자리를 지도에서 볼 수 있어요. 지도 배경은 한국 안에서만 나와요.";
+
 const read = (file: ListingFile) => readFileSync(join(DIR, file), "utf8");
 /** 121에서 걷은 동작 — 좌표는 휴대폰 밖으로 나가지 않고 장소 이름은 앱에 든 지도 자료에서 찾는다 */
 const STALE_PLACE_CLAIM =
@@ -82,6 +86,10 @@ describe("102 스토어 설명문", () => {
         hit: null,
       });
     }
+  });
+
+  it("152 P3: 긴 설명이 동선 지도와 그 한계(지도 배경은 한국 안)를 말한다", () => {
+    expect(read("full.txt")).toContain(MAP_SENTENCE);
   });
 
   it("한 줄이어야 하는 파일(제목·부제·짧은 설명·키워드)은 줄바꿈이 없고 LF로 끝난다", () => {

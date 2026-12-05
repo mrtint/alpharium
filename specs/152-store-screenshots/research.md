@@ -10,7 +10,7 @@
 ## R2. 상태 표시줄
 
 - **Decision**: 안드로이드 시스템 UI 데모 모드.
-- **[미확인]**: 삼성 One UI에서 어느 명령이 먹는지. 먹지 않는 표시가 있으면 기기의 알림을 지우거나 설정을 바꾸기 전에 소유자에게 무엇을 바꿀지 묻는다.
+- **결과(2026-12-05)**: SM-G986N(Android 13)에서는 데모 모드 명령에 시스템 UI가 `NullPointerException`을 내고 들어가지 않았다. 소유자 승인 뒤 `settings put secure icon_blacklist …`, `dumpsys battery set level 100`·`unplug`, `settings put global edge_enable 0`, `cmd statusbar send-disable-flag notification-icons`로 만들었다. 알림은 지우지 않았다.
 
 ## R3. 표본 심기
 
