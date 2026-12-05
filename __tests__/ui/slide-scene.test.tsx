@@ -22,11 +22,20 @@ describe("SlideScene", () => {
     expect(scene.props.importantForAccessibility).toBe("no-hide-descendants");
   });
 
-  it("1장은 글 대신 글줄 막대다 — 저장해 둔 일기 문장을 싣지 않는다(헌법 원칙 I)", async () => {
+  // 소유자 결정(2026-12-05): 글줄 막대 대신 예시 문장을 싣는다. 사용자의 일기로 읽히지 않게 「예시」를 붙인다.
+  it("1장은 「예시」라고 밝힌 일기 문장을 보인다", async () => {
     await render(<SlideScene index={0} />);
     expect(screen.getByText("12월 4일 · 금요일", hidden)).toBeTruthy();
-    expect(screen.getAllByTestId("scene-text-bar", hidden).length).toBeGreaterThanOrEqual(4);
-    expect(screen.queryByText(/어요|였어|았어/, hidden)).toBeNull();
+    expect(screen.getByText("예시", hidden)).toBeTruthy();
+    expect(screen.getByText("눈 내린 골목", hidden)).toBeTruthy();
+    expect(screen.getByTestId("scene-typed", hidden)).toBeTruthy();
+    expect(screen.queryByTestId("scene-text-bar", hidden)).toBeNull();
+  });
+
+  // 실기기(SM-G986N, 2026-12-05): 겹친 글의 `transparent`가 안드로이드에서 먹지 않아 글이 처음부터 전부 보였다.
+  it("아직 안 드러난 글은 장면 바탕색이다 — transparent에 기대지 않는다", () => {
+    expect(SCENES).toMatch(/BODY_TEXT_HIDDEN: TextStyle = \{[^}]*color: COLORS\.surface/);
+    expect(SCENES).not.toMatch(/"transparent"/);
   });
 
   it("2장은 세 자리의 이름을 지도에 둔다", async () => {
@@ -49,10 +58,41 @@ describe("SlideScene", () => {
     expect({ width: style.width, height: style.height }).toEqual({ width: "100%", height: "100%" });
   });
 
-  it("4장은 휴대폰 안의 AI와 밖의 서버를 보인다", async () => {
+  // 코드 리뷰(2026-12-05): 삽화의 오늘은 12월 4일(금)인데 5일(토)에도 일기 표시가 찍혀 내일 일기까지 써지는 것처럼 보였다.
+  it("3장의 일기 표시는 오늘까지만 찍힌다 — 지난날은 가만히 있고 오늘 것만 새로 찍힌다", async () => {
+    await render(<SlideScene index={2} />);
+    for (const past of [0, 1, 2, 3, 4]) {
+      expect(screen.getAllByTestId(`week-mark-past-${past}`, hidden)).toHaveLength(1);
+    }
+    expect(screen.getAllByTestId("week-mark-today", hidden).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryAllByTestId(/week-mark-(past-)?6/, hidden)).toHaveLength(0);
+  });
+
+  it("2장의 핀 채움은 핀 크기를 넘지 않는다", async () => {
+    await render(<SlideScene index={1} />);
+    const fills = screen.getAllByTestId("scene-pin-fill", hidden);
+    expect(fills).toHaveLength(3);
+    for (const fill of fills) {
+      const style = StyleSheet.flatten(fill.props.style);
+      expect({ width: style.width, height: style.height }).toEqual({
+        width: "100%",
+        height: "100%",
+      });
+    }
+  });
+
+  it("그림자를 쓰지 않는다(design/DESIGN.md 「하지 않는 것」)", () => {
+    expect(SCENES).not.toMatch(/textShadow|shadowColor|elevation/);
+  });
+
+  it("4장은 휴대폰 화면 안에서 사진 여섯 장이 AI로 간다 — 글줄과 서버 상자는 없다", async () => {
     await render(<SlideScene index={3} />);
+    expect(screen.getByTestId("scene-phone", hidden)).toBeTruthy();
     expect(screen.getByText("AI", hidden)).toBeTruthy();
-    expect(screen.getByText("서버", hidden)).toBeTruthy();
+    expect(screen.getAllByTestId("scene-photo", hidden)).toHaveLength(6);
+    expect(screen.getByTestId("scene-ai-color", hidden)).toBeTruthy();
+    expect(screen.queryByText("서버", hidden)).toBeNull();
+    expect(screen.queryByTestId("scene-text-bar", hidden)).toBeNull();
   });
 
   it("장면의 글자는 글꼴 배율을 따르지 않는다 — 그림의 일부라 자리가 고정이다", () => {
@@ -65,11 +105,16 @@ describe("SlideScene", () => {
     expect(SCENES).not.toMatch(/react-native-svg/);
   });
 
-  it("싣는 사진은 CC0 표본 다섯 장뿐이고 화면 캡처 파일은 없다", () => {
+  it("싣는 그림은 CC0 표본 여섯 장과 직접 그린 4장의 그림뿐이고 화면 캡처 파일은 없다", () => {
     const files = [
       ...SCENES.matchAll(/require\("\.\.\/\.\.\/\.\.\/(assets\/onboarding\/[^"]+)"\)/g),
     ].map((m) => m[1]!);
-    expect(files).toHaveLength(5);
+    expect(files.filter((f) => f.endsWith(".jpg"))).toHaveLength(6);
+    expect(files.filter((f) => f.endsWith(".png")).sort()).toEqual(
+      ["halo-color", "halo-gray", "orb-color", "orb-gray", "orb-shine", "phone"].map(
+        (n) => `assets/onboarding/ai-${n}.png`,
+      ),
+    );
     for (const file of files) expect(existsSync(join(ROOT, file))).toBe(true);
     expect(readdirSync(join(ROOT, "assets/onboarding")).sort()).toEqual(
       files.map((f) => f.split("/").pop()!).sort(),

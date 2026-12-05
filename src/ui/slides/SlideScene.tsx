@@ -5,7 +5,8 @@
  * **그림의 일부다.** 320×462 좌표로 배치해 그림 자리에 맞춰 통째로 늘리고 줄인다. 그래서 글자는 글꼴 배율을 따르지 않고, 장면은
  * 낭독에서 숨는다 — 말은 아래 제목·본문이 한다.
  *
- * **저장해 둔 일기 글을 싣지 않는다**(헌법 원칙 I, 소유자 결정 2026-12-05). 1장의 「써지는 글」은 글줄 모양의 막대다.
+ * **1장의 글은 「예시」라고 밝힌 삽화다**(소유자 결정 2026-12-05) — 사용자의 일기 자리에 쓰이지 않고 저장·생성 경로에 닿지 않는다.
+ * 헌법 원칙 I(미리 만든 응답을 보여주는 경로 금지)은 사용자가 읽는 일기에 대한 것이라는 해석이며 설계 문서에 남겼다.
  *
  * **보이는 장만 움직인다.** 어느 장이 보이는지는 `ActiveSlide` 컨텍스트로 받는다 — 캐러셀에 값을 내려보내면 캐러셀이 다시 그려져
  * 자동 넘김 타이머가 리셋된다(046). 「동작 줄이기」면 마지막 모습에 선다.
@@ -35,7 +36,8 @@ import { AppText } from "../components/Text";
 import { useReduceMotion } from "../reduce-motion";
 import { RouteMapLayer } from "../RouteMapLayer";
 import { COLORS, MAP_COLORS } from "../theme/tokens";
-import { SCENE_SECONDS, sceneClock } from "./clock";
+import { aiState, leaveAt, PHOTO_COUNT, swallowedAt } from "./ai-timeline";
+import { SCENE_SECONDS, sceneClock, typedLength, TYPING, type SceneClock } from "./clock";
 import { easeOut, mix, overshoot, seg } from "./motion";
 
 /** 지금 캐러셀이 보여 주는 장의 번호 */
@@ -51,6 +53,15 @@ const FOOD: ImageSourcePropType = require("../../../assets/onboarding/food.jpg")
 const ALLEY: ImageSourcePropType = require("../../../assets/onboarding/alley.jpg");
 const SEA: ImageSourcePropType = require("../../../assets/onboarding/sea.jpg");
 const POND: ImageSourcePropType = require("../../../assets/onboarding/pond.jpg");
+const ROOM: ImageSourcePropType = require("../../../assets/onboarding/room.jpg");
+
+/** 4장의 그림 — `scripts/design/build-slide-art.mts`가 만든다(휴대폰 목업·AI 원·빛 번짐) */
+const PHONE_ART: ImageSourcePropType = require("../../../assets/onboarding/ai-phone.png");
+const ORB_GRAY: ImageSourcePropType = require("../../../assets/onboarding/ai-orb-gray.png");
+const ORB_COLOR: ImageSourcePropType = require("../../../assets/onboarding/ai-orb-color.png");
+const ORB_SHINE: ImageSourcePropType = require("../../../assets/onboarding/ai-orb-shine.png");
+const HALO_GRAY: ImageSourcePropType = require("../../../assets/onboarding/ai-halo-gray.png");
+const HALO_COLOR: ImageSourcePropType = require("../../../assets/onboarding/ai-halo-color.png");
 
 export function SlideScene({ index }: { index: number }) {
   const active = useContext(ActiveSlide) === index;
@@ -85,13 +96,14 @@ export function SlideScene({ index }: { index: number }) {
       style={FILL_CENTER}
     >
       <View style={[{ width: W, height: H, overflow: "hidden" }, { transform: [{ scale }] }]}>
-        <Scene t={t} />
+        <Scene t={t} clock={clock} />
       </View>
     </View>
   );
 }
 
 type SceneProps = { t: SharedValue<number> };
+type ClockedProps = SceneProps & { clock: SceneClock };
 
 /** 시각에 따라 모양이 바뀌는 조각 */
 function Piece({
@@ -131,12 +143,10 @@ function Photo({ source, style }: { source: ImageSourcePropType; style?: object 
   );
 }
 
-// ── 1장: 사진이 떨어지고, 하나가 커지고, 글줄이 써진다 ──────────────────────
+// ── 1장: 사진이 떨어지고, 하나가 커지고, 예시 글이 써진다 ───────────────────
 
-/** 글줄 막대의 폭(좌표 상자 단위) — 사람이 정한 값 */
-const TEXT_BARS = [284, 268, 290, 252, 276, 160] as const;
-
-function WrittenScene({ t }: SceneProps) {
+function WrittenScene({ t, clock }: ClockedProps) {
+  const copy = text().download.scene;
   return (
     <View style={[FILL, { backgroundColor: COLORS.surface }]}>
       {[STREET, FOOD, ALLEY].map((source, i) => (
@@ -174,21 +184,47 @@ function WrittenScene({ t }: SceneProps) {
           return { opacity: f, transform: [{ translateY: (1 - easeOut(f)) * 8 }] };
         }}
       >
-        <Label style={DATE}>{text().download.scene.date}</Label>
+        <View style={DATE_ROW}>
+          <Label style={DATE}>{copy.date}</Label>
+          <View style={TAG}>
+            <Label style={TAG_TEXT}>{copy.sampleTag}</Label>
+          </View>
+        </View>
+        <Label style={SAMPLE_TITLE}>{copy.sampleTitle}</Label>
       </Piece>
-      {TEXT_BARS.map((width, i) => (
-        <Piece
-          key={i}
-          testID="scene-text-bar"
-          t={t}
-          style={{ left: 16, top: 262 + i * 28, height: 10, backgroundColor: COLORS.text }}
-          at={(v) => {
-            "worklet";
-            return { width: width * seg(v, 2.3 + i * 0.38, 2.7 + i * 0.38) };
-          }}
-        />
-      ))}
+      <View testID="scene-typed" style={[ABSOLUTE, { left: 16, top: 292, width: 290 }]}>
+        <Typed clock={clock} body={copy.sampleBody} />
+      </View>
     </View>
+  );
+}
+
+/**
+ * 예시 글이 한 글자씩 드러난다. 아직 안 드러난 글도 장면 바탕색으로 자리를 차지해 줄바꿈이 움직이지 않는다. 동작 줄이기면 전부 보인다.
+ */
+function Typed({ clock, body }: { clock: SceneClock; body: string }) {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (clock !== "run") return;
+    const startedAt = Date.now();
+    const timer = setInterval(() => {
+      const seconds = (Date.now() - startedAt) / 1000;
+      setElapsed(seconds);
+      if (seconds >= TYPING.to) clearInterval(timer);
+    }, 60);
+    return () => {
+      clearInterval(timer);
+      setElapsed(0);
+    };
+  }, [clock]);
+
+  const shown = clock === "end" ? body.length : typedLength(elapsed, body.length);
+  return (
+    <Label style={BODY_TEXT}>
+      {body.slice(0, shown)}
+      <Label style={BODY_TEXT_HIDDEN}>{body.slice(shown)}</Label>
+    </Label>
   );
 }
 
@@ -303,7 +339,8 @@ function MapSpot({
         <View style={PIN}>
           <Piece
             t={t}
-            style={{ ...FILL, backgroundColor: COLORS.accent }}
+            testID="scene-pin-fill"
+            style={{ ...COVER, backgroundColor: COLORS.accent }}
             at={(v) => {
               "worklet";
               // 지금 가 있는 자리가 빨갛다. 끝나면 첫 자리로 돌아온다(앱 지도 면의 모습)
@@ -423,7 +460,7 @@ function AutoScene({ t }: SceneProps) {
               style={{ ...CELL, backgroundColor: COLORS.accent }}
               at={(v) => {
                 "worklet";
-                return { opacity: v >= 4.15 ? 1 : 0 };
+                return { opacity: v >= 3.5 ? 1 : 0 };
               }}
             >
               <WeekCell
@@ -469,132 +506,205 @@ function WeekCell({
     <View style={{ width: 40, height: 104, alignItems: "center", paddingTop: 12 }}>
       <Label style={{ ...WEEKDAY, color: ink }}>{weekday}</Label>
       <Label style={{ ...DAY_NUMBER, color: ink }}>{date}</Label>
-      <Piece
-        t={t}
-        style={{
-          left: 15,
-          top: 76,
-          width: 10,
-          height: 10,
-          backgroundColor: picked ? ink : COLORS.accent,
-        }}
-        at={(v) => {
-          "worklet";
-          return {
-            transform: [{ scale: overshoot(seg(v, 2.9 + index * 0.2, 3.15 + index * 0.2)) }],
-          };
-        }}
-      />
+      {/* 삽화의 오늘은 고른 칸이다 — 지난날의 표시는 가만히 있고 오늘 것만 새로 찍힌다. 오지 않은 날에는 없다 */}
+      {index < PICKED && (
+        <View
+          testID={`week-mark-past-${index}`}
+          style={[ABSOLUTE, MARK, { backgroundColor: COLORS.accent }]}
+        />
+      )}
+      {index === PICKED && (
+        <Piece
+          testID="week-mark-today"
+          t={t}
+          style={{ ...MARK, backgroundColor: ink === COLORS.text ? COLORS.accent : ink }}
+          at={(v) => {
+            "worklet";
+            return { transform: [{ scale: overshoot(seg(v, 3, 3.35)) }] };
+          }}
+        />
+      )}
     </View>
   );
 }
 
-// ── 4장: 사진은 휴대폰 안의 AI로 가고, 밖으로는 가지 않는다 ────────────────
+// ── 4장: 휴대폰 화면 안의 사진이 AI로 가고, AI가 점점 물든다 ───────────────
 
-const PHONE_BARS = [164, 148, 164, 100] as const;
+/** 사진이 놓이는 자리(장면 좌표, 왼쪽 위). 화면 안이다 */
+const SCATTER = [
+  { x: 82, y: 80, photo: STREET },
+  { x: 188, y: 70, photo: FOOD },
+  { x: 74, y: 194, photo: ALLEY },
+  { x: 196, y: 214, photo: POND },
+  { x: 90, y: 338, photo: SEA },
+  { x: 178, y: 350, photo: ROOM },
+] as const;
+
+/** AI의 중심(장면 좌표)과 지름 */
+const AI = { x: 160, y: 232, size: 88 } as const;
+const HALO_SIZE = 264;
 
 function PrivateScene({ t }: SceneProps) {
-  const copy = text().download.scene;
   return (
     <View style={[FILL, { backgroundColor: COLORS.bg }]}>
       <Piece
         t={t}
-        style={SERVER}
+        testID="scene-phone"
+        style={FILL}
         at={(v) => {
           "worklet";
-          return { opacity: mix(seg(v, 2.9, 3.3), 0.55, seg(v, 4.2, 4.6)) };
+          const up = easeOut(seg(v, 0, 0.6));
+          // 보이지 않는 첫 모습에서도 휴대폰은 보인다 — 넘어오는 동안 빈 바탕이 밀려 들어오지 않게
+          return { opacity: mix(0.6, 1, up), transform: [{ translateY: (1 - up) * 26 }] };
         }}
       >
-        <Label style={SERVER_TEXT}>{copy.server}</Label>
+        <Image source={PHONE_ART} style={FILL_IMAGE} />
+        <View style={SCREEN}>
+          <View style={SCREEN_ORIGIN}>
+            <Halo t={t} />
+            {[0, 1, 2].map((i) => (
+              <Ripple key={i} t={t} index={i} />
+            ))}
+            <Orb t={t} />
+            {SCATTER.slice(0, PHOTO_COUNT).map((spot, i) => (
+              <Swallowed key={i} t={t} index={i} />
+            ))}
+          </View>
+        </View>
       </Piece>
-      <Piece
-        t={t}
-        style={PHONE}
-        at={(v) => {
-          "worklet";
-          const p = easeOut(seg(v, 0, 0.8));
-          return { opacity: p, transform: [{ scale: mix(0.92, 1, p) }] };
-        }}
-      >
-        <View style={SPEAKER} />
-      </Piece>
-      <Piece
-        t={t}
-        style={AI_BOX}
-        at={(v) => {
-          "worklet";
-          const pulse = v > 1.5 && v < 3.4 ? 1 + 0.07 * Math.sin(v * 14) : 1;
-          const away = seg(v, 3.5, 3.6) * (1 - seg(v, 4.35, 4.55));
-          return { opacity: 1 - away * 0.75, transform: [{ scale: seg(v, 0.5, 0.8) * pulse }] };
-        }}
-      >
-        <Label style={AI_TEXT}>AI</Label>
-      </Piece>
-      {[STREET, FOOD, SEA].map((source, i) => (
-        <Piece
-          key={i}
-          t={t}
-          style={{ width: 54, height: 54, overflow: "hidden" }}
-          at={(v) => {
-            "worklet";
-            const show = seg(v, 0.7 + i * 0.3, 1 + i * 0.3);
-            const go = easeOut(seg(v, 1.3 + i * 0.3, 1.85 + i * 0.3));
-            return {
-              left: mix(74 + i * 59, 133, go),
-              top: mix(140, 227, go),
-              opacity: show * (1 - seg(go, 0.75, 1)),
-              transform: [{ scale: overshoot(show) * (1 - 0.7 * go) }],
-            };
-          }}
-        >
-          <Photo source={source} />
-        </Piece>
-      ))}
-      {PHONE_BARS.map((width, i) => (
-        <Piece
-          key={i}
-          t={t}
-          style={{ left: 78, top: 322 + i * 24, height: 10, backgroundColor: COLORS.text }}
-          at={(v) => {
-            "worklet";
-            return { width: width * easeOut(seg(v, 2.2 + i * 0.28, 2.6 + i * 0.28)) };
-          }}
-        />
-      ))}
-      <Piece
-        t={t}
-        style={{
-          left: 135,
-          width: 50,
-          height: 50,
-          borderWidth: 2,
-          borderColor: COLORS.text,
-          overflow: "hidden",
-        }}
-        at={(v) => {
-          "worklet";
-          const go = easeOut(seg(v, 3.5, 3.9));
-          const back = easeOut(seg(v, 4, 4.5));
-          return {
-            top: mix(mix(222, 108, go), 222, back),
-            opacity: seg(v, 3.5, 3.6) * (1 - seg(v, 4.35, 4.55)),
-          };
-        }}
-      >
-        <Photo source={ALLEY} />
-      </Piece>
-      <Piece
-        t={t}
-        style={{ left: 56, top: 96, width: 208, height: 10, backgroundColor: COLORS.accent }}
-        at={(v) => {
-          "worklet";
-          return {
-            opacity: seg(v, 3.82, 3.95),
-            transform: [{ scaleY: 1 + Math.sin(seg(v, 3.85, 4.25) * Math.PI) * 0.9 }],
-          };
-        }}
-      />
     </View>
+  );
+}
+
+/** 바깥 빛 번짐 — 무채색 위에 컬러를 겹쳐 진하게 한다 */
+function Halo({ t }: SceneProps) {
+  return (
+    <Piece
+      t={t}
+      style={{
+        left: AI.x - HALO_SIZE / 2,
+        top: AI.y - HALO_SIZE / 2,
+        width: HALO_SIZE,
+        height: HALO_SIZE,
+      }}
+      at={(v) => {
+        "worklet";
+        const ai = aiState(v);
+        return {
+          opacity: ai.haloOpacity,
+          transform: [{ scale: ai.haloScale }, { rotate: `${-v * 60}deg` }],
+        };
+      }}
+    >
+      <Image source={HALO_GRAY} style={FILL_IMAGE_COVER} />
+      <ColorLayer t={t} source={HALO_COLOR} />
+    </Piece>
+  );
+}
+
+/** 컬러 겹 — 먹은 사진만큼 진해진다 */
+function ColorLayer({
+  t,
+  source,
+  testID,
+}: SceneProps & { source: ImageSourcePropType; testID?: string }) {
+  return (
+    <Piece
+      t={t}
+      testID={testID}
+      style={COVER}
+      at={(v) => {
+        "worklet";
+        return { opacity: aiState(v).color };
+      }}
+    >
+      <Image source={source} style={FILL_IMAGE_COVER} />
+    </Piece>
+  );
+}
+
+/** 추론하는 동안 퍼지는 물결 */
+function Ripple({ t, index }: SceneProps & { index: number }) {
+  return (
+    <Piece
+      t={t}
+      style={{
+        left: AI.x - AI.size / 2,
+        top: AI.y - AI.size / 2,
+        width: AI.size,
+        height: AI.size,
+        borderRadius: AI.size / 2,
+        borderWidth: 2,
+        borderColor: COLORS.border,
+      }}
+      at={(v) => {
+        "worklet";
+        const p = (v * 1.15 + index / 3) % 1;
+        return {
+          opacity: aiState(v).thinking * (1 - p) * 0.7,
+          transform: [{ scale: 1 + p * 1.05 }],
+        };
+      }}
+    />
+  );
+}
+
+function Orb({ t }: SceneProps) {
+  return (
+    <Piece
+      t={t}
+      style={{ left: AI.x - AI.size / 2, top: AI.y - AI.size / 2, width: AI.size, height: AI.size }}
+      at={(v) => {
+        "worklet";
+        return { transform: [{ scale: aiState(v).scale }] };
+      }}
+    >
+      <Piece
+        t={t}
+        style={COVER}
+        at={(v) => {
+          "worklet";
+          return { transform: [{ rotate: `${aiState(v).spin}deg` }] };
+        }}
+      >
+        <Image source={ORB_GRAY} style={FILL_IMAGE_COVER} />
+        <ColorLayer t={t} source={ORB_COLOR} testID="scene-ai-color" />
+      </Piece>
+      <Image source={ORB_SHINE} style={FILL_IMAGE_COVER} />
+      <View style={CENTERED}>
+        <Label style={AI_TEXT}>AI</Label>
+      </View>
+    </Piece>
+  );
+}
+
+/** 화면에 놓였다가 휘어지며 AI로 빨려 들어가는 사진 */
+function Swallowed({ t, index }: SceneProps & { index: number }) {
+  const { x, y, photo } = SCATTER[index]!;
+  const side = index % 2 === 0 ? 1 : -1;
+  return (
+    <Piece
+      t={t}
+      testID="scene-photo"
+      style={SHOT}
+      at={(v) => {
+        "worklet";
+        const show = seg(v, 0.35 + index * 0.08, 0.65 + index * 0.08);
+        const go = seg(v, leaveAt(index), swallowedAt(index));
+        const g = go * go * (3 - 2 * go);
+        return {
+          left: mix(x, AI.x - 25, g) + Math.sin(g * Math.PI) * 22 * side,
+          top: mix(y, AI.y - 25, g),
+          opacity: show * (1 - seg(go, 0.78, 1)),
+          transform: [
+            { scale: overshoot(show) * (1 - 0.82 * g) },
+            { rotate: `${-side * g * 70}deg` },
+          ],
+        };
+      }}
+    >
+      <Photo source={photo} />
+    </Piece>
   );
 }
 
@@ -616,6 +726,18 @@ const FILL_CENTER = {
   justifyContent: "center",
   overflow: "hidden",
 } as const;
+const DATE_ROW = { flexDirection: "row", alignItems: "center", gap: 8, width: 288 } as const;
+const TAG = { borderWidth: 1, borderColor: COLORS.textMuted, paddingHorizontal: 5 } as const;
+const TAG_TEXT: TextStyle = {
+  fontWeight: "600",
+  fontSize: 11,
+  lineHeight: 15,
+  color: COLORS.textMuted,
+};
+const SAMPLE_TITLE: TextStyle = { fontWeight: "800", fontSize: 20, lineHeight: 28, marginTop: 4 };
+const BODY_TEXT: TextStyle = { fontSize: 15, lineHeight: 28 };
+const BODY_TEXT_HIDDEN: TextStyle = { fontSize: 15, lineHeight: 28, color: COLORS.surface };
+const MARK = { left: 15, top: 76, width: 10, height: 10 } as const;
 const CELL = { left: 0, top: 0, width: 40, height: 104 } as const;
 const STRONG: TextStyle = { fontWeight: "600", fontSize: 15, lineHeight: 24 };
 const MUTED: TextStyle = { fontSize: 13, lineHeight: 18, color: COLORS.textMuted };
@@ -640,12 +762,13 @@ const PIN_NUMBER: TextStyle = {
   lineHeight: 18,
   color: COLORS.accentForeground,
 };
+/** 강 위에서도 읽히게 지도 바탕색의 평평한 면을 깐다(그림자는 쓰지 않는다) */
 const PLACE: TextStyle = {
   fontWeight: "600",
   fontSize: 13,
   lineHeight: 18,
-  textShadowColor: MAP_COLORS.mapLand,
-  textShadowRadius: 3,
+  paddingHorizontal: 3,
+  backgroundColor: MAP_COLORS.mapLand,
 };
 const CARD = {
   width: 118,
@@ -678,48 +801,28 @@ const NOTE_APP: TextStyle = { fontSize: 13, lineHeight: 18, color: COLORS.bg };
 const NOTE_TITLE: TextStyle = { fontWeight: "600", fontSize: 14, lineHeight: 20, color: COLORS.bg };
 const WEEKDAY: TextStyle = { fontSize: 11, lineHeight: 15 };
 const DAY_NUMBER: TextStyle = { fontWeight: "600", fontSize: 18, lineHeight: 24, marginTop: 8 };
-const SERVER = {
-  left: 100,
-  top: 12,
-  width: 120,
-  height: 44,
-  borderWidth: 2,
-  borderStyle: "dashed",
-  borderColor: COLORS.border,
-  alignItems: "center",
-  justifyContent: "center",
-} as const;
-const SERVER_TEXT: TextStyle = {
-  fontWeight: "600",
-  fontSize: 15,
-  lineHeight: 22,
-  color: COLORS.textMuted,
-};
-const PHONE = {
-  left: 54,
-  top: 98,
-  width: 212,
-  height: 350,
-  borderWidth: 4,
-  borderColor: COLORS.text,
-} as const;
-const SPEAKER = {
+/** 휴대폰 그림의 흰 화면 자리 — `build-slide-art.mts`의 좌표와 같다. 둥근 화면 모서리는 이 그림의 예외다(design/DESIGN.md) */
+const SCREEN = {
   position: "absolute",
-  left: 76,
-  top: 12,
-  width: 52,
-  height: 6,
-  backgroundColor: COLORS.text,
+  left: 64,
+  top: 18,
+  width: 192,
+  height: 414,
+  borderRadius: 29,
+  overflow: "hidden",
 } as const;
-const AI_BOX = {
-  left: 124,
-  top: 218,
-  width: 72,
-  height: 72,
-  backgroundColor: COLORS.accent,
-  alignItems: "center",
-  justifyContent: "center",
+/** 화면 안의 조각을 장면 좌표로 놓기 위한 원점 */
+const SCREEN_ORIGIN = { position: "absolute", left: -64, top: -18, width: W, height: H } as const;
+const SHOT = { width: 50, height: 50, borderRadius: 8, overflow: "hidden" } as const;
+const FILL_IMAGE = { position: "absolute", left: 0, top: 0, width: W, height: H } as const;
+const FILL_IMAGE_COVER = {
+  position: "absolute",
+  left: 0,
+  top: 0,
+  width: "100%",
+  height: "100%",
 } as const;
+const CENTERED = { ...FILL_IMAGE_COVER, alignItems: "center", justifyContent: "center" } as const;
 const AI_TEXT: TextStyle = {
   fontWeight: "800",
   fontSize: 26,

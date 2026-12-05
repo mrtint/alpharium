@@ -41,15 +41,18 @@ export const download = {
       body: "일기를 쓰는 AI는 이 휴대폰 안에서 돌아요.",
     },
   ] as readonly { title: string; body: string }[],
-  /** 슬라이드 그림 안의 글자(`ui/slides/SlideScene.tsx`) — 삽화의 날짜·자리·이름이다. 일기 글은 싣지 않는다(헌법 원칙 I) */
+  /** 슬라이드 그림 안의 글자(`ui/slides/SlideScene.tsx`) — 삽화의 날짜·자리·이름·예시 글이다. 예시 글은 `sampleTag`와 함께만 보인다 */
   scene: {
     date: "12월 4일 · 금요일",
+    sampleTag: "예시",
+    sampleTitle: "눈 내린 골목",
+    sampleBody:
+      "오늘 내 눈에는 좁은 골목과 고요한 물가의 풍경이 담겼어요. 아침의 좁은 골목에는 두 건물 사이가 이어졌고, 바닥에는 눈이 소복이 쌓였어요.",
     places: ["망원동", "서울숲", "양수리"] as readonly string[],
     cards: ["1 · 아침 · 망원동", "2 · 낮 · 서울숲", "3 · 저녁 · 양수리"] as readonly string[],
     setTime: "정한 시각",
     appName: "포켓로그",
     characterName: "금동이",
-    server: "서버",
   },
   /** 정상 진행 중 (045 Clarifications, FR-006) */
   progress: "다운로드 중이에요",

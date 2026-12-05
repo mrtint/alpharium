@@ -15,3 +15,12 @@ export function sceneClock(active: boolean, reduceMotion: boolean | undefined): 
   if (reduceMotion === true) return "end";
   return active && reduceMotion === false ? "run" : "start";
 }
+
+/** 1장의 글이 써지는 구간(장면 시각, 초). 사람이 정한 값 */
+export const TYPING = { from: 2.2, to: 4.6 } as const;
+
+/** 장면 시각 `t`에서 드러나는 글자 수 */
+export function typedLength(t: number, total: number): number {
+  const p = (t - TYPING.from) / (TYPING.to - TYPING.from);
+  return Math.round(total * Math.max(0, Math.min(1, p)));
+}
