@@ -34,6 +34,18 @@ export type AiState = {
   thinking: number;
 };
 
+/**
+ * 추론 중인 정도(`thinking`)를 0초부터 `t`까지 더한 값 — 회전 각도에 쓴다. 각속도에 누적 시각을 곱하면 추론이 끝날 때 원이 거꾸로
+ * 돈다(2026-12-05 리뷰). 오르는 0.3초·유지·내리는 0.4초의 넓이다.
+ */
+function thinkingArea(t: number): number {
+  "worklet";
+  const rise = seg(t, 1.4, 1.7);
+  const fall = seg(t, 4, 4.4);
+  const flat = Math.max(0, Math.min(t, 4) - 1.7);
+  return (0.3 * rise * rise) / 2 + flat + 0.4 * (fall - (fall * fall) / 2);
+}
+
 export function aiState(t: number): AiState {
   "worklet";
   let fed = 0;
@@ -57,7 +69,8 @@ export function aiState(t: number): AiState {
     haloOpacity:
       seg(t, 1, 1.5) * Math.min(1, 0.45 + thinking * beat * 0.35 + gulp * 0.25 + grow * 0.2),
     haloScale: 1 + thinking * beat * 0.12 + grow * 0.25,
-    spin: t * (70 + thinking * 110),
+    // 초당 70도로 돌고, 추론하는 동안 110도를 더한다
+    spin: 70 * t + 110 * thinkingArea(t),
     thinking,
   };
 }

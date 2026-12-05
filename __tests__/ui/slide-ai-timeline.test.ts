@@ -27,4 +27,16 @@ describe("aiState", () => {
     expect(aiState(0.5).scale).toBe(0);
     expect(aiState(5).scale).toBeGreaterThan(1.2);
   });
+
+  // 코드 리뷰(2026-12-05): 각속도에 누적 시각을 곱해, 추론이 끝나는 4.0~4.4초에 원이 약 412도 거꾸로 돌았다.
+  it("원은 한 방향으로만 돌고 갑자기 튀지 않는다", () => {
+    let before = aiState(0).spin;
+    for (let i = 1; i <= 500; i += 1) {
+      const spin = aiState(i / 100).spin;
+      expect(spin - before).toBeGreaterThanOrEqual(0);
+      // 0.01초에 가장 빠른 각속도(초당 180도)만큼
+      expect(spin - before).toBeLessThanOrEqual(1.81);
+      before = spin;
+    }
+  });
 });

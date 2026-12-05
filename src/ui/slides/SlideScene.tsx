@@ -36,7 +36,7 @@ import { AppText } from "../components/Text";
 import { useReduceMotion } from "../reduce-motion";
 import { RouteMapLayer } from "../RouteMapLayer";
 import { COLORS, MAP_COLORS } from "../theme/tokens";
-import { aiState, leaveAt, PHOTO_COUNT, swallowedAt } from "./ai-timeline";
+import { aiState, leaveAt, swallowedAt } from "./ai-timeline";
 import { SCENE_SECONDS, sceneClock, typedLength, TYPING, type SceneClock } from "./clock";
 import { easeOut, mix, overshoot, seg } from "./motion";
 
@@ -47,7 +47,7 @@ export const ActiveSlide = createContext(0);
 const W = 320;
 const H = 462;
 
-/** CC0 표본 사진(출처는 `scripts/e2e-sample/photos.json`) — 골목·아침상·고양이 골목·벼랑 바다·연못 */
+/** CC0 표본 사진(출처는 `scripts/e2e-sample/photos.json`) — 눈 골목·아침상·고양이 골목·벼랑 바다·연못·방 */
 const STREET: ImageSourcePropType = require("../../../assets/onboarding/street.jpg");
 const FOOD: ImageSourcePropType = require("../../../assets/onboarding/food.jpg");
 const ALLEY: ImageSourcePropType = require("../../../assets/onboarding/alley.jpg");
@@ -129,18 +129,24 @@ function Piece({
 }
 
 /** 장면 안의 글자 — 그림의 일부라 글꼴 배율을 따르지 않는다 */
-function Label({ style, children }: { style: TextStyle; children: ReactNode }) {
+function Label({
+  style,
+  children,
+  testID,
+}: {
+  style: TextStyle;
+  children: ReactNode;
+  testID?: string;
+}) {
   return (
-    <AppText allowFontScaling={false} style={style}>
+    <AppText allowFontScaling={false} style={style} testID={testID}>
       {children}
     </AppText>
   );
 }
 
-function Photo({ source, style }: { source: ImageSourcePropType; style?: object }) {
-  return (
-    <Image source={source} resizeMode="cover" style={[{ width: "100%", height: "100%" }, style]} />
-  );
+function Photo({ source }: { source: ImageSourcePropType }) {
+  return <Image source={source} resizeMode="cover" style={{ width: "100%", height: "100%" }} />;
 }
 
 // ── 1장: 사진이 떨어지고, 하나가 커지고, 예시 글이 써진다 ───────────────────
@@ -159,17 +165,25 @@ function WrittenScene({ t, clock }: ClockedProps) {
             const drop = overshoot(seg(v, 0.1 + i * 0.25, 0.7 + i * 0.25));
             const grow = easeOut(seg(v, 1.3, 2));
             const x = 12 + i * 102;
-            const y = mix(-130, 150, drop);
+            const y = mix(110, 150, drop);
+            // 보이지 않는 첫 모습(t=0)에도 사진이 보인다 — 넘어오는 동안 빈 회색 면이 밀려 들어오지 않게
+            const seen = mix(0.55, 1, seg(v, 0.1 + i * 0.25, 0.5 + i * 0.25));
             if (i === 0) {
               return {
                 left: mix(x, 0, grow),
                 top: mix(y, 0, grow),
                 width: mix(92, W, grow),
-                height: mix(120, 208, grow),
-                opacity: 1,
+                height: mix(120, 186, grow),
+                opacity: seen,
               };
             }
-            return { left: x + grow * i * 90, top: y, width: 92, height: 120, opacity: 1 - grow };
+            return {
+              left: x + grow * i * 90,
+              top: y,
+              width: 92,
+              height: 120,
+              opacity: seen * (1 - grow),
+            };
           }}
         >
           <Photo source={source} />
@@ -177,7 +191,7 @@ function WrittenScene({ t, clock }: ClockedProps) {
       ))}
       <Piece
         t={t}
-        style={{ left: 16, top: 228 }}
+        style={{ left: 16, top: 202 }}
         at={(v) => {
           "worklet";
           const f = seg(v, 2, 2.4);
@@ -192,7 +206,7 @@ function WrittenScene({ t, clock }: ClockedProps) {
         </View>
         <Label style={SAMPLE_TITLE}>{copy.sampleTitle}</Label>
       </Piece>
-      <View testID="scene-typed" style={[ABSOLUTE, { left: 16, top: 292, width: 290 }]}>
+      <View testID="scene-typed" style={[ABSOLUTE, { left: 16, top: 266, width: 290 }]}>
         <Typed clock={clock} body={copy.sampleBody} />
       </View>
     </View>
@@ -203,27 +217,30 @@ function WrittenScene({ t, clock }: ClockedProps) {
  * 예시 글이 한 글자씩 드러난다. 아직 안 드러난 글도 장면 바탕색으로 자리를 차지해 줄바꿈이 움직이지 않는다. 동작 줄이기면 전부 보인다.
  */
 function Typed({ clock, body }: { clock: SceneClock; body: string }) {
-  const [elapsed, setElapsed] = useState(0);
+  // 글자 수를 상태로 둔다 — 같은 수면 다시 그리지 않는다
+  const [typed, setTyped] = useState(0);
 
   useEffect(() => {
     if (clock !== "run") return;
     const startedAt = Date.now();
     const timer = setInterval(() => {
       const seconds = (Date.now() - startedAt) / 1000;
-      setElapsed(seconds);
+      setTyped(typedLength(seconds, body.length));
       if (seconds >= TYPING.to) clearInterval(timer);
     }, 60);
     return () => {
       clearInterval(timer);
-      setElapsed(0);
+      setTyped(0);
     };
-  }, [clock]);
+  }, [clock, body]);
 
-  const shown = clock === "end" ? body.length : typedLength(elapsed, body.length);
+  const shown = clock === "end" ? body.length : typed;
   return (
     <Label style={BODY_TEXT}>
       {body.slice(0, shown)}
-      <Label style={BODY_TEXT_HIDDEN}>{body.slice(shown)}</Label>
+      <Label testID="typed-rest" style={BODY_TEXT_HIDDEN}>
+        {body.slice(shown)}
+      </Label>
     </Label>
   );
 }
@@ -566,7 +583,7 @@ function PrivateScene({ t }: SceneProps) {
               <Ripple key={i} t={t} index={i} />
             ))}
             <Orb t={t} />
-            {SCATTER.slice(0, PHOTO_COUNT).map((spot, i) => (
+            {SCATTER.map((spot, i) => (
               <Swallowed key={i} t={t} index={i} />
             ))}
           </View>
@@ -735,8 +752,8 @@ const TAG_TEXT: TextStyle = {
   color: COLORS.textMuted,
 };
 const SAMPLE_TITLE: TextStyle = { fontWeight: "800", fontSize: 20, lineHeight: 28, marginTop: 4 };
-const BODY_TEXT: TextStyle = { fontSize: 15, lineHeight: 28 };
-const BODY_TEXT_HIDDEN: TextStyle = { fontSize: 15, lineHeight: 28, color: COLORS.surface };
+const BODY_TEXT: TextStyle = { fontSize: 15, lineHeight: 26 };
+const BODY_TEXT_HIDDEN: TextStyle = { fontSize: 15, lineHeight: 26, color: COLORS.surface };
 const MARK = { left: 15, top: 76, width: 10, height: 10 } as const;
 const CELL = { left: 0, top: 0, width: 40, height: 104 } as const;
 const STRONG: TextStyle = { fontWeight: "600", fontSize: 15, lineHeight: 24 };

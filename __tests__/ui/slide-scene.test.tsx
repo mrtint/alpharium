@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { StyleSheet } from "react-native";
 
+import { ko } from "../../src/i18n/catalogs/ko";
+
 import { SlideScene } from "../../src/ui/slides/SlideScene";
 
 const ROOT = join(__dirname, "../..");
@@ -36,6 +38,13 @@ describe("SlideScene", () => {
   it("아직 안 드러난 글은 장면 바탕색이다 — transparent에 기대지 않는다", () => {
     expect(SCENES).toMatch(/BODY_TEXT_HIDDEN: TextStyle = \{[^}]*color: COLORS\.surface/);
     expect(SCENES).not.toMatch(/"transparent"/);
+  });
+
+  // 코드 리뷰(2026-12-05): 글이 말하는 「물가」가 1장의 사진 셋에는 없었다. 글은 보이는 사진(눈 골목·아침상·고양이 골목)의 것이다.
+  it("1장의 예시 글은 1장에 보이는 사진만 말한다", () => {
+    const body = ko.download.scene.sampleBody;
+    for (const word of ["눈", "소시지", "고양이"]) expect(body).toContain(word);
+    expect(body).not.toMatch(/물가|보트|바위/);
   });
 
   it("2장은 세 자리의 이름을 지도에 둔다", async () => {
