@@ -24,3 +24,9 @@ export function mix(a: number, b: number, p: number): number {
   "worklet";
   return a + (b - a) * p;
 }
+
+/** 지도의 자리에 닿았는가 — 닿은 자리는 선택 색으로 남아 동선이 쌓인다 */
+export function pinReached(t: number, arrive: number): boolean {
+  "worklet";
+  return t >= arrive;
+}

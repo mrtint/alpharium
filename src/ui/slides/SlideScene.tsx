@@ -38,7 +38,7 @@ import { RouteMapLayer } from "../RouteMapLayer";
 import { COLORS, MAP_COLORS } from "../theme/tokens";
 import { aiState, leaveAt, swallowedAt } from "./ai-timeline";
 import { SCENE_SECONDS, sceneClock, typedLength, TYPING, type SceneClock } from "./clock";
-import { easeOut, mix, overshoot, seg } from "./motion";
+import { easeOut, mix, overshoot, pinReached, seg } from "./motion";
 
 /** 지금 캐러셀이 보여 주는 장의 번호 */
 export const ActiveSlide = createContext(0);
@@ -340,8 +340,6 @@ function MapSpot({
   caption,
 }: SceneProps & { index: number; name: string; caption: string }) {
   const { x, y, in: arrive, out: leave, tilt, photo } = SPOTS[index]!;
-  const next = index < 2 ? SPOTS[index + 1]!.in : 3.9;
-  const first = index === 0;
   const last = index === 2;
   return (
     <>
@@ -360,9 +358,8 @@ function MapSpot({
             style={{ ...COVER, backgroundColor: COLORS.accent }}
             at={(v) => {
               "worklet";
-              // 지금 가 있는 자리가 빨갛다. 끝나면 첫 자리로 돌아온다(앱 지도 면의 모습)
-              const here = v >= arrive && (last || v < next) && v < 3.9;
-              return { opacity: here || (first && v >= 3.9) ? 1 : 0 };
+              // 닿은 자리는 빨갛게 남는다 — 지나온 동선이 1 → 2 → 3으로 쌓인다
+              return { opacity: pinReached(v, arrive) ? 1 : 0 };
             }}
           />
           <Label style={PIN_NUMBER}>{index + 1}</Label>
