@@ -39,7 +39,7 @@
 - [X] T010 [P] `AGENTS.md`에 남길 사실이 있으면 「다국어·디자인·웹」 줄에 한 줄(랜딩 화면의 촬영 조건은 설계문서를 가리킨다)
 - [X] T011 `npm test`·`npm run lint`를 돌려 결과를 `quickstart.md` 「기록」에 남긴다. 이 PC의 기존 실패 5개 스위트와 새 실패를 구분하고 CI(Linux)로 판정한다
 - [X] T012 위반 주입 — `site/index.html`에 스토어 링크를 넣어 LD6이, 이미지 `width`를 바꿔 LD8이 실패하는지 확인하고 되돌린다
-- [ ] T013 PR을 연 뒤 CI(Linux)의 lint·jest 결과를 확인해 `quickstart.md` 「기록」과 PR 본문에 남긴다(SC-005). `main` 머지는 소유자 확인 뒤에만 한다
+- [X] T013 PR을 연 뒤 CI(Linux)의 lint·jest 결과를 확인해 `quickstart.md` 「기록」과 PR 본문에 남긴다(SC-005). `main` 머지는 소유자 확인 뒤에만 한다
 
 ## Dependencies
 
