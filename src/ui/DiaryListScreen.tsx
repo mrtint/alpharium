@@ -223,6 +223,8 @@ export function DiaryListScreen({
   // 쓴 날의 지면이 끝에 닿았는가 — **그 날의 값만** 믿는다. 날을 바꾸면 새 지면이 잴 때까지 바는 내려가 있다.
   const [end, setEnd] = useState<{ day: DayDate; atEnd: boolean } | undefined>(undefined);
   const atEnd = write !== undefined && end?.day === write.day && end.atEnd;
+  // 153 — 떠난 날의 값은 버린다. 남겨 두면 그 날로 돌아온 새 지면(맨 위)이 재기 전까지 바가 올라와 있다.
+  if (end !== undefined && end.day !== write?.day) setEnd(undefined);
 
   // 052 — 스트립이 접혔는가. **그 날의 값만** 믿는다(날을 바꾸면 펼친 상태로 시작한다, FR-015).
   // 끝 판정(`end`)과 서로 독립이다 — 접힘·펼침이 바를 움직이지 않는다(FR-010).
@@ -346,8 +348,9 @@ export function DiaryListScreen({
         */}
         <View style={{ flex: 1 }}>
           <WrittenDayPaper
-            // 날마다 새 지면 — 맨 위에서 시작하고 끝 판정을 새로 잰다
-            key={write.day}
+            // 날마다 새 지면 — 맨 위에서 시작하고 끝 판정을 새로 잰다. 읽기가 끝날 때도 새 지면이다(153): 짧은 본문은 내용
+            // 높이가 빈 지면과 같아 네이티브가 내용 크기를 다시 알리지 않는다.
+            key={written.kind === "loading" ? `${write.day}:loading` : write.day}
             onReachEndChange={(value) => setEnd({ day: write.day, atEnd: value })}
             onScrollSample={(sample) => {
               const next = foldAfterScroll(collapsed, {

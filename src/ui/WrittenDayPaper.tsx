@@ -118,6 +118,9 @@ export function WrittenDayPaper({
   const contentInset = useRef(bottomInset);
   const reported = useRef<boolean | undefined>(undefined);
   const report = () => {
+    // 153 — 읽는 중의 빈 지면에는 본문이 없다. 내용이 보이는 높이와 같아 「끝」으로 읽히는데, 그 값을 알리면 바가 올라왔다가
+    // 새 본문의 맨 위에 남아 다음 판정까지 떠 있는다. 읽기가 끝나면 부르는 쪽이 지면을 새로 마운트해 처음부터 잰다.
+    if (paper.kind === "loading") return;
     const { y, viewport, content } = metrics.current;
     if (viewport <= 0 || content <= 0) return;
     const atEnd = reachedEnd(y, viewport, content);
