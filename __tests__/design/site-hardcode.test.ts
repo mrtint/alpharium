@@ -21,7 +21,22 @@ const roles = Object.keys(tokens.color.items);
 
 const TEXT_COLORS = ["text", "textMuted", "danger", "dangerForeground", "accentForeground"];
 const BACKGROUNDS = ["bg", "surface", "accent", "danger"];
-const ALLOWED_CLASSES = ["page", "doc", "meta", "summary", "section", "links"];
+const ALLOWED_CLASSES = [
+  "page",
+  "doc",
+  "meta",
+  "summary",
+  "section",
+  "links",
+  // 150 — 랜딩 페이지
+  "wide",
+  "brand",
+  "hero",
+  "mark",
+  "step",
+  "num",
+  "shot",
+];
 
 /** 선언 하나: 속성 이름과 값 */
 function declarations(css: string): { prop: string; value: string }[] {
