@@ -33,6 +33,16 @@ const pngs = (dir: string) =>
 const NAME = /^\d{2}-[a-z0-9-]+\.png$/;
 const MODEL_IDENTIFIER = /kanana|lfm|llama|ggml|gguf|mmproj|qwen|gemma/i;
 
+/** 152 — Play 휴대폰 스크린샷의 장면과 순서. 계약: specs/152-store-screenshots/contracts/store-screenshots.md (P1) */
+const PLAY_SCENES = [
+  "01-written.png",
+  "02-map.png",
+  "03-home.png",
+  "04-writing.png",
+  "05-calendar.png",
+  "06-settings.png",
+];
+
 describe("102 스토어 에셋", () => {
   it("S5: 스토어 아이콘 512×512, 기능 그래픽 1024×500", () => {
     expect(pngSize(join(STORE, "store-icon-512.png"))).toEqual({ width: 512, height: 512 });
@@ -74,6 +84,20 @@ describe("102 스토어 에셋", () => {
     ];
     for (const path of files) {
       expect({ path, colorType: pngColorType(readFileSync(path)) }).toEqual({ path, colorType: 2 });
+    }
+  });
+
+  it("152 P1·P2: Play 휴대폰 스크린샷은 정한 여섯 장면이고 각 1080×2160, 알파가 없다", () => {
+    const dir = join(STORE, "screenshots", "play-phone");
+    const files = pngs(dir);
+    expect(files).toEqual(PLAY_SCENES);
+    for (const f of files) {
+      const path = join(dir, f);
+      expect({ f, size: pngSize(path), colorType: pngColorType(readFileSync(path)) }).toEqual({
+        f,
+        size: { width: 1080, height: 2160 },
+        colorType: 2,
+      });
     }
   });
 
