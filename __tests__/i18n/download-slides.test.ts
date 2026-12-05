@@ -39,10 +39,17 @@ describe("108 — 앱 소개(D2-b)·슬라이드 4(D6)", () => {
     expect(welcome.logoCaption).toBe(download.slides[0]!.title);
   });
 
+  it("슬라이드 2는 지도 장이다(2026-12-05 현행화)", () => {
+    expect(download.slides[1]).toEqual({
+      title: "사진이 찍힌 자리를 지도로 봐요",
+      body: "위치 정보가 있는 사진은 지도 위에 이어서 보여 줘요",
+    });
+  });
+
   it("슬라이드 1·4는 소유자가 정한 문구다", () => {
     expect(download.slides[0]).toEqual({
-      title: "AI가 쓰는 일기",
-      body: "주인님의 하루를 글로 남겨요. 실수할 때도 있지만요",
+      title: "휴대폰이 쓰는 나의 하루",
+      body: "평소처럼 사진을 찍으면 휴대폰이 그날을 일기로 써요. 가끔은 엉뚱할 수도 있어요",
     });
     expect(download.slides[3]).toEqual({
       title: "사진과 일기는 서버로 보내지 않아요",

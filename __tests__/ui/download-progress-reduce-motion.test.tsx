@@ -41,7 +41,7 @@ describe("100 — 슬라이드 자동 넘김과 동작 줄이기", () => {
     await render(screenOf());
     await act(async () => {});
 
-    expect(lastProps()).toMatchObject({ autoplay: true, autoplayInterval: 4000, loop: true });
+    expect(lastProps()).toMatchObject({ autoplay: true, autoplayInterval: 6000, loop: true });
   });
 
   it("동작 줄이기가 켜져 있으면 자동 넘김만 멈춘다 — 순환·간격은 그대로", async () => {
@@ -49,7 +49,7 @@ describe("100 — 슬라이드 자동 넘김과 동작 줄이기", () => {
     await render(screenOf());
     await act(async () => {});
 
-    expect(lastProps()).toMatchObject({ autoplay: false, autoplayInterval: 4000, loop: true });
+    expect(lastProps()).toMatchObject({ autoplay: false, autoplayInterval: 6000, loop: true });
   });
 
   it("값을 읽기 전에는 돌리지 않는다", async () => {

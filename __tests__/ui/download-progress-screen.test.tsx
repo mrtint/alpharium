@@ -223,8 +223,10 @@ describe("108 — 슬라이드 글꼴 배율 상한", () => {
         onProceed={jest.fn()}
       />,
     );
-    const title = screen.getByText("AI가 쓰는 일기");
-    const body = screen.getByText("주인님의 하루를 글로 남겨요. 실수할 때도 있지만요");
+    const title = screen.getByText("휴대폰이 쓰는 나의 하루");
+    const body = screen.getByText(
+      "평소처럼 사진을 찍으면 휴대폰이 그날을 일기로 써요. 가끔은 엉뚱할 수도 있어요",
+    );
     expect(title.props.maxFontSizeMultiplier).toBe(1.3);
     expect(body.props.maxFontSizeMultiplier).toBe(1.3);
   });
@@ -232,5 +234,28 @@ describe("108 — 슬라이드 글꼴 배율 상한", () => {
   it("상한은 카드 렌더러 한 곳에서 제목·본문 둘에만 건다", () => {
     expect(CODE).toMatch(/const SLIDE_FONT_CAP = 1\.3;/);
     expect(CODE.match(/maxFontSizeMultiplier=\{SLIDE_FONT_CAP\}/g)?.length).toBe(2);
+  });
+});
+
+/** 2026-12-05 현행화 — 그림 자리는 앱이 그려 움직이는 장면이다(`ui/slides/SlideScene.tsx`). */
+describe("슬라이드의 장면", () => {
+  it("카드의 그림 자리에 장면을 그린다", async () => {
+    await render(
+      <DownloadProgressScreen
+        downloadReady={false}
+        downloadFraction={0}
+        failed={false}
+        onProceed={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId("slide-scene-0", { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it("보이는 장의 번호를 장면에 알린다 — 캐러셀을 다시 그리지 않는 길(컨텍스트)로", () => {
+    expect(CODE).toMatch(/<ActiveSlide\.Provider value=\{carouselIndex\}>/);
+  });
+
+  it("자동 넘김 간격은 장면(5초)보다 긴 6초다", () => {
+    expect(CODE).toMatch(/const SLIDE_INTERVAL_MS = 6000;/);
   });
 });

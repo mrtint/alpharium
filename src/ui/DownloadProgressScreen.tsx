@@ -27,8 +27,8 @@
  * 카드 전환(`carouselIndex` state)과는 완전히 독립된 값이다 — 하나가
  * 바뀌어도 다른 하나는 영향받지 않는다.
  *
- * **그림 자리는 빈 사각형이다**(045 research.md R6, 046도 유지) — 실제
- * 이미지 에셋은 이 스펙의 범위 밖이다.
+ * **그림 자리는 앱이 그려 움직이는 장면이다**(2026-12-05, 045·046의 빈 사각형을 대체) — `ui/slides/SlideScene.tsx`, 설계
+ * `docs/superpowers/specs/2026-12-05-download-slides-design.md`. 보이는 장의 번호는 `ActiveSlide` 컨텍스트로만 내려간다.
  *
  * **★ 046 — 실패 처리 방식이 바뀌었다**(contracts D6·D7, spec FR-011).
  * 045의 전용 실패 뷰(`download-progress-failed`, [다시 시도] 버튼)를
@@ -56,6 +56,7 @@ import { progressSegments } from "../firstrun/consent";
 import { text } from "../i18n/current";
 import { Button } from "./components/Button";
 import { AppText } from "./components/Text";
+import { ActiveSlide, SlideScene } from "./slides/SlideScene";
 import { COLORS } from "./theme/tokens";
 
 export type DownloadProgressScreenProps = {
@@ -82,7 +83,7 @@ export type DownloadProgressScreenProps = {
  * 062 — 고정 헤드라인·본문·진행 문구(045 FR-005·FR-006, 실패 문구는 오류 원문을 담지 않는다 — 원칙 III)는 한국어 카탈로그
  * (`src/i18n/catalogs/ko/download.ts`)로 옮겼다.
  */
-type Slide = { title: string; body: string };
+type Slide = { title: string; body: string; index: number };
 
 /**
  * `Carousel`의 `data` prop에 넘길 배열 — **처음 한 번만** 만든다. 렌더마다 새 배열을 만들면 `Carousel`이 매번 "새 데이터"로
@@ -91,12 +92,12 @@ type Slide = { title: string; body: string };
  */
 let slideItems: Slide[] | undefined;
 function slides(): Slide[] {
-  slideItems ??= [...text().download.slides];
+  slideItems ??= text().download.slides.map((slide, index) => ({ ...slide, index }));
   return slideItems;
 }
 
-/** 캐러셀 자동 전환 간격 — 045가 정한 값 그대로 유지(사람이 정한 고정값). */
-const SLIDE_INTERVAL_MS = 4000;
+/** 캐러셀 자동 전환 간격 — 장면(5초)이 다 돌고 마지막 모습이 잠깐 서는 길이. 사람이 정한 값(2026-12-05, 045의 4초를 대체) */
+const SLIDE_INTERVAL_MS = 6000;
 
 export function DownloadProgressScreen({
   downloadReady,
@@ -132,7 +133,10 @@ export function DownloadProgressScreen({
         <AppText style={KICKER_TEXT}>{text().download.kicker}</AppText>
       </View>
 
-      <CarouselSlides width={width} onSnapToItem={setCarouselIndex} />
+      {/* 컨텍스트로만 알린다 — 캐러셀의 prop이 바뀌면 자동 넘김 타이머가 리셋된다(046) */}
+      <ActiveSlide.Provider value={carouselIndex}>
+        <CarouselSlides width={width} onSnapToItem={setCarouselIndex} />
+      </ActiveSlide.Provider>
 
       <View style={PROGRESS_BLOCK}>
         <View style={PROGRESS_BAR_ROW} testID="download-progress-bar">
@@ -162,8 +166,9 @@ const SLIDE_FONT_CAP = 1.3;
 function renderSlide({ item }: { item: Slide }) {
   return (
     <View style={CARD}>
-      {/* 그림 자리 — 실제 이미지 에셋은 후속 스펙(045 research.md R6). */}
-      <View style={IMAGE_SLOT} testID="download-progress-image-slot" />
+      <View style={IMAGE_SLOT} testID="download-progress-image-slot">
+        <SlideScene index={item.index} />
+      </View>
       <View style={TEXT_BLOCK}>
         <AppText variant="title" maxFontSizeMultiplier={SLIDE_FONT_CAP}>
           {item.title}

@@ -50,9 +50,9 @@ describe("LogoScreen — 렌더 (FR-001~FR-004)", () => {
     expect(screen.getByTestId("splash-title").props.maxFontSizeMultiplier).toBe(1.3);
   });
 
-  it("하단 안내 문구 'AI가 쓰는 일기'가 보인다(108, D2-b)", async () => {
+  it("하단 안내 문구 '휴대폰이 쓰는 나의 하루'가 보인다(108, D2-b)", async () => {
     await render(<LogoScreen onDone={() => {}} />);
-    expect(screen.getByText("AI가 쓰는 일기")).toBeTruthy();
+    expect(screen.getByText("휴대폰이 쓰는 나의 하루")).toBeTruthy();
   });
 
   it("로딩 점 3개가 렌더된다", async () => {
