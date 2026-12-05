@@ -66,6 +66,18 @@ const WRITE = process.env.GOLDEN_WRITE === "1";
 
 /** 골든 뒤에 더한 문구 — 새 진단 언어 줄(FR-011b), 064 상태 흉내(`catalogs/ko/simulation.ts`), 067 사진 확대 화면(`catalogs/ko/photo-viewer.ts`), 068 iOS 배터리 행(`catalogs/ko/settings-platform.ts`), 074 모바일 데이터 동의·대기 화면(`catalogs/ko/consent-gate.ts`) */
 const ADDED_AFTER_GOLDEN: readonly string[] = [
+  // 2026-12-05 — 다운로드 슬라이드의 움직이는 그림 안 글자(`download.scene`, docs/superpowers/specs/2026-12-05-download-slides-design.md)
+  "1 · 아침 · 망원동",
+  "12월 4일 · 금요일",
+  "2 · 낮 · 서울숲",
+  "3 · 저녁 · 양수리",
+  "금동이",
+  "망원동",
+  "서버",
+  "서울숲",
+  "양수리",
+  "정한 시각",
+  "포켓로그",
   // 135 — 쓴 날 지도 면·폴라로이드 카드(`home.dayRoute`)
   "${}번 자리 사진 ${}장 크게 보기",
   "${}번 자리, ${}",
@@ -656,6 +668,27 @@ const CHANGED_AFTER_GOLDEN: readonly GoldenChange[] = [
         to: null,
       },
     ],
+  },
+  // 2026-12-05 — 다운로드 슬라이드 1·2 현행화(docs/superpowers/specs/2026-12-05-download-slides-design.md, 소유자 승인).
+  // 스플래시 캡션은 슬라이드 1 제목과 같은 문자열이다. 108이 얹은 값을 `from`으로 삼으므로 108 항목 뒤에 와야 한다.
+  { spec: "slides-2026-12-05", literal: { from: "AI가 쓰는 일기", to: "휴대폰이 쓰는 나의 하루" } },
+  {
+    spec: "slides-2026-12-05",
+    literal: {
+      from: "주인님의 하루를 글로 남겨요. 실수할 때도 있지만요",
+      to: "평소처럼 사진을 찍으면 휴대폰이 그날을 일기로 써요. 가끔은 엉뚱할 수도 있어요",
+    },
+  },
+  {
+    spec: "slides-2026-12-05",
+    literal: { from: "나중에 다시 읽고 싶은 기록", to: "사진이 찍힌 자리를 지도로 봐요" },
+  },
+  {
+    spec: "slides-2026-12-05",
+    literal: {
+      from: "그날 무엇을 보고 어디를 다녔는지, 나중에 펼쳐 보면 그때가 다시 떠올라요.",
+      to: "위치 정보가 있는 사진은 지도 위에 이어서 보여 줘요",
+    },
   },
 ];
 
