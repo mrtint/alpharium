@@ -10,9 +10,9 @@
 ## 한 줄 결론
 
 - **양자화**: `IQ4_NL`이 `Q4_K_M`보다 빠르고 가볍다 (Android CPU·Apple Metal 모두).
-- **Android**: GPU(OpenCL) 오프로드는 쓰지 않는다. CPU 4스레드, `use_mmap: false`가 피크 메모리를 2 GiB 아래로 내린다.
-- **`flash_attn`**: 이 실험에서는 `pp512`가 1.9배 빨라졌다. **그러나 저장소에는 123·137 기록이 「이득 없음」으로 넣지 않았다고 적혀 있어 서로 충돌한다** (아래 「기존 기록과의 충돌」). 기기에서 다시 재야 정한다.
-- **iOS**: 실기기 수치가 없다. Metal 수치는 Apple Silicon 맥 참고치이고 iPhone 14 측정은 미수집이다.
+- **Android**: GPU(OpenCL) 오프로드는 쓰지 않는다. `use_mmap: false`는 하네스에서는 피크 RSS를 2 GiB 아래로 내렸으나 **앱 경로(SM-G986N)에서는 글쓰기 단계 앱 PSS가 2,404 MiB로 선을 넘어 채택하지 않았다**(§7).
+- **`flash_attn`**: 키를 싣지 않은 기본 `auto`에서 SM-G986N은 Flash Attention이 켜진다(§7 로그). 값은 넣지 않는다.
+- **iOS**: EXP-028에는 실기기 수치가 없다(123이 iPhone 14에서 잰 `flash_attn`·KV는 그 과제 기록에 있다). Metal 수치는 Apple Silicon 맥 참고치이고 iPhone 14 측정은 미수집이다.
 
 ## 측정 환경
 
@@ -102,40 +102,54 @@
 - Metal은 CPU 대비 `pp` 약 8.2배, `tg` 약 1.57배. `IQ4_NL`이 `Q4_K_M`보다 빠르다.
 - 이 값은 맥의 것이다. iPhone의 Metal 성능·메모리를 말해 주지 않는다.
 
-## 기존 기록과의 충돌 — `flash_attn`
+## `flash_attn` — 기존 기록과의 충돌
 
-- `src/inference/llama-port.ts`의 `FLASH_ATTN_TYPE`은 `undefined`다. 주석에는 123에서 SM-S901N·iPhone 14 모두 **이득이 없어** 넣지 않았다고 적혀 있다. 123의 연구 기록은 라이브러리 기본값 `auto`가 CPU 백엔드에서도 이미 켜졌을 수 있다고 적는다.
-- 이 실험은 `fa=off → on`에서 `pp512`가 1.9배 빨라졌다고 한다. 두 결과가 같은 것을 재고 있는지(기본 `auto`가 이미 켜진 상태와 명시 `off`를 비교했는지) 로그로 확인되지 않았다.
-- **판정 (보류 유지)**: 충돌은 미해결이다. 채택·기각 어느 쪽도 이 문서만으로 정하지 않는다.
-- 비교는 세 가지를 구분해 기기에서 같은 방식으로 잰다: ① 코드의 `undefined`(키를 싣지 않음 → 라이브러리 기본 `auto`) ② 명시 `on` ③ 명시 `off`. 각 조건에서 llama.cpp 로그의 실제 활성화 상태를 함께 남긴다. `auto`가 이미 켜진 상태였다면 「이득 없음」과 「1.9배」가 같은 대비를 잰 것이 아니다.
-- `kv: q8_0`은 `flash_attn`이 켜져 있어야만 된다. 그래서 `flash_attn`과 KV 캐시 타입은 한 묶음으로 잰다. `flash_attn`을 채택하지 않으면 `kv: q8_0`도 쓸 수 없다.
-- 이 재측정은 과제 「추론 런타임 파라미터를 실측값으로 맞춘다 (Android·iOS)」([이슈 333](https://github.com/mrtint/alpharium/issues/333))가 맡는다.
+- 123은 SM-S901N·iPhone 14에서 `on`이 기본값보다 **이득이 없다**고 적었고, EXP-028은 `off → on`에서 `pp512`가 1.9배라고 적었다. `src/inference/llama-port.ts`는 `flash_attn_type` 키를 싣지 않는다.
+- SM-G986N의 네이티브 로그에서 기본 `auto`가 Flash Attention을 켜는 것을 확인했다(§7). 두 기록은 서로 다른 대비(이미 켜짐 대 명시 `on`, 꺼짐 대 `on`)를 잰 것으로 읽힌다. S901N의 로그는 보지 않았다 [미확인].
+- `kv: q8_0`은 `flash_attn`이 켜져 있어야 한다. 123·EXP-043에서 미채택이다.
 
-## 6. 파라미터 권고 (미검증 — 이슈 333에서 확정)
+## 6. 파라미터 권고와 판정
 
-아래는 실측에서 읽은 **권고**다. 코드에는 아직 반영하지 않았다.
+Android는 2026-12-05에 판정했고 코드는 바꾸지 않았다. iOS는 EXP-028에서 읽은 권고이며 미검증이다.
 
-**Android 포그라운드**
+**Android 포그라운드** (2026-12-05 판정, §7)
 
-- `n_gpu_layers: 0` — 근거: OpenCL 3~9배 저속·크래시 (실측)
-- `n_threads: 4` — 근거: 1~6스레드 비교 (실측). 현재 화면 조립은 스레드를 주지 않고 라이브러리 기본값을 쓴다
-- `use_mmap: false` — 근거: 피크 RSS 2,578 → 1,590 MiB (실측, 벤치 하네스)
-- `flash_attn_type` — **보류**: §5의 충돌이 풀릴 때까지 정하지 않는다
-- `cache_type_k/v: 'f16'`, 저사양 단말 `'q8_0'` — `q8_0`은 `flash_attn`이 필요하므로 §5와 묶인다
+- `n_gpu_layers: 0` — 유지. 근거: OpenCL 3~9배 저속·크래시 (EXP-028)
+- `n_threads` — 싣지 않는다. `llama.rn` 0.12.9의 Android 기본값은 비-Hexagon 빌드 `min(4, 코어 수)`(4코어 기기는 2), Hexagon 빌드 `min(6, 코어 수)`다(소스 확인). 시험한 8코어 SM-G986N은 4였다. 4코어 기기(기본 2)와 Hexagon 빌드 기기에서 4를 주는 효과는 앱 경로 [미측정]
+- `use_mmap: false` — **채택하지 않는다** (§7)
+- `flash_attn_type` — 싣지 않는다. 기본 `auto`가 켠다
+- `cache_type_k/v` — 싣지 않는다(f16). 123·EXP-043 미채택. RAM 2 GiB 미만 기기는 [미확인]
 
-**Android 백그라운드** — `assembly.ts`의 백그라운드 스레드 정책(079, 2스레드)은 유지한다. `use_mmap: false`는 같은 근거로 적용 후보다. 백그라운드에서 실측한 값은 없다.
+**Android 백그라운드** — `assembly.ts`의 백그라운드 스레드 정책(079, 2스레드)은 유지한다. `use_mmap: false`는 백그라운드에서 [미측정]이다.
 
-**iOS 포그라운드** — `n_gpu_layers: 99`(Metal), `flash_attn` 보류, `cache_type_k/v: 'f16'` — **[미측정] iPhone 14에서 확인 필요**. 맥 Metal 결과로 정하지 않는다. 현재 `llama-port.ts`는 `initMultimodal`에 `use_gpu: false`(066)를 준다 — 그 값은 VLM의 것이고 일기 모델 로드와 별개다.
+**iOS 포그라운드** — `n_gpu_layers: 99`(Metal), `flash_attn_type` 싣지 않음(123), `cache_type_k/v: 'f16'` — **[미측정] iPhone 14에서 확인 필요**. 맥 Metal 결과로 정하지 않는다. 현재 `llama-port.ts`는 `initMultimodal`에 `use_gpu: false`(066)를 준다 — 그 값은 VLM의 것이고 일기 모델 로드와 별개다.
 
-**iOS 백그라운드(BGTask)** — `n_gpu_layers: 0`, `use_mmap: false`(092가 이미 `residentModel`로 적용), `flash_attn` 보류. [미측정].
+**iOS 백그라운드(BGTask)** — `n_gpu_layers: 0`, `use_mmap: false`(092가 이미 `residentModel`로 적용), `flash_attn_type` 싣지 않음(123). [미측정].
+
+## 7. 앱 경로 실측 — Android `use_mmap` (151, 2026-12-05, SM-G986N)
+
+SM-S901N의 위 값들과 섞어 비교하지 않는다. 일기 모델 v3.0.0, 개발 빌드, 화면 쓰기, CC0 표본 사진 5장의 하루, 조건당 3회 번갈아. 절차·회차별 값·한계는 [`specs/151-android-use-mmap/quickstart.md`](../specs/151-android-use-mmap/quickstart.md).
+
+| 중앙값                        | 파일 매핑(현재) | `use_mmap: false` |
+| :---------------------------- | --------------: | ----------------: |
+| 글쓰기 단계 앱 PSS 최고 (MiB) |           3,374 |             2,404 |
+| 그때 RSS (MiB)                |           3,494 |             2,519 |
+| 익명 메모리 (MiB)             |           2,117 |             2,326 |
+| private clean (MiB)           |           1,223 |                43 |
+| 모델 적재 (초)                |            1.14 |              1.68 |
+| 저장 성공                     |             3/3 |               3/3 |
+
+- 판정: **기각**(소유자). 2,048 MiB 선을 넘고, 줄어든 것은 파일 매핑이며 순감소 약 970 MiB는 private clean 약 −1,180과 익명 약 +210의 결과다. 일기 모델이 없을 때의 개발 빌드 앱은 쓰기 전 약 650~~890 MiB, 해제 뒤 약 0.96~~1.0 GiB였다.
+- 토큰당 속도는 같은 시간대 짝에서 느려지지 않았다.
+- 기본 상태의 네이티브 로그: `flash_attn    = auto` → `Flash Attention enabled`, `load_mode = mmap`, `CPU_Mapped model buffer size = 1179.02 MiB`, `CPU_REPACK model buffer size = 965.18 MiB`.
 
 ## 미측정 목록
 
 - iPhone 14의 모든 항목(Metal 포그라운드, `BGTask` 백그라운드, `phys_footprint`, Jetsam 여부)
-- 앱 조립 경로(`initLlama` → 생성)의 end-to-end 시간과 수락률 — 실험은 하네스 값이다
-- 반복 측정: E2E는 1회, `kv=f16` E2E는 스왑이 섞인 조건
-- 4GB RAM 이하 Android 단말의 LMK 동작 — 이 기기는 7.4 GB다
-- 콜드 로드 시간 증가(`use_mmap: false`는 로드가 오래 걸릴 수 있다 — 기록된 수치는 `load_ms` 약 0.8~4.0 s로 조건별 편차가 크다)
+- SM-S901N의 앱 경로 `use_mmap` 전·후, Android 백그라운드, 릴리스 빌드
+- 메모리가 모자란 상황에서 두 설정의 차이, 4GB RAM 이하 단말의 LMK 동작
+- 콜드 로드(파일 캐시를 비운 상태)
+- 앱 경로의 수락률(저장 3/3은 수락률이 아니다)
 
 ## 데이터 주의
 

@@ -5,7 +5,7 @@
 **Status**: Draft
 **Input**: `docs/superpowers/specs/2026-12-05-android-use-mmap-design.md` · [이슈 333](https://github.com/mrtint/alpharium/issues/333)
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - 근거를 보고 메모리 설정을 정한다 (Priority: P1)
 
@@ -78,7 +78,7 @@ clarify에서는 묻지 않고 정했다(질문 0개).
 - 채택 기준의 시간 허용폭은 중앙값 +10% (에이전트 판단 · 근거: 사람이 정하는 값이며 측정 전에 고정한다)
 - 채택해도 Android 화면 쓰기에만 적용, `n_threads`·`flash_attn_type`·KV·사진 모델은 바꾸지 않는다 (에이전트 판단 · 근거: 설계문서 「결정」)
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -92,7 +92,7 @@ clarify에서는 묻지 않고 정했다(질문 0개).
 - **FR-008**: 다른 기기·조건의 수치를 채택 근거로 쓰지 않고, 안 잰 값은 `[미측정]`으로 둔다.
 - **FR-009**: 기기에 심은 사진·일기와 바꾼 설정은 끝나면 되돌린다. 실제 사진은 열지 않고, 표본은 실제 사진이 없는 날짜에 심는다. 앱을 열기 전에 받아 둔 모델의 지문이 로스터와 같은지 본다.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
