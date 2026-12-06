@@ -127,7 +127,7 @@ describe("072 native-build 워크플로", () => {
     // 154 — 시뮬레이터 두 구조를 모두 빌드하지 않는다(확인은 「빌드되는가」뿐이다)
     it("iOS: 러너 구조(arm64) 하나만 빌드한다 (154 FR-002)", () => {
       const i = ios();
-      expect(i).toMatch(/ARCHS=arm64/);
+      expect(i).toMatch(/ARCHS=arm64(\s|$)/m);
       expect(i).toMatch(/ONLY_ACTIVE_ARCH=YES/);
       expect(i).not.toMatch(/x86_64/);
     });
