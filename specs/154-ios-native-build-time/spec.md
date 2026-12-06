@@ -21,7 +21,7 @@
 - DerivedData 캐시는 구조 제한과 같은 변경에서 걷는다. 느려졌다는 값이 나오면 되돌린다. (에이전트 판단 · 근거: 효과 없이 저장·복원에 약 1.5분이 든다는 것이 5회차 로그에서 확인됐다)
 - `ONLY_ACTIVE_ARCH=YES ARCHS=arm64`가 실제로 일을 줄이는지는 실측으로 가른다. 줄지 않으면(이미 arm64 하나만 빌드 중이면) 그 사실을 기록하고 FR-004로 간다. (에이전트 판단 · 근거: `-quiet` 로그로는 구조 수를 알 수 없다)
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - 네이티브를 건드린 PR의 iOS 확인이 빨리 끝난다 (Priority: P1)
 
@@ -58,7 +58,7 @@
 - 변경이 빌드를 깨면(예: 구조 지정이 어떤 Pod와 맞지 않음) 그 회차는 실패로 드러나야 하고, 깨진 채 머지하지 않는다.
 - 낡은 산출물로 빌드가 통과해 네이티브 설정 변경을 놓치지 않는다.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -70,7 +70,7 @@
 - **FR-006**: 워크플로의 계약 테스트(트리거 경로·잡 구성·금지 사항)를 바뀐 구성에 맞춰 고치되, 지금 잠그는 금지 사항(여러 ABI, `continue-on-error`, 비밀값, 결과물 업로드)은 그대로 잠근다.
 - **FR-007**: 이슈 #334에 원인(로그 근거)과 바꾼 앞뒤의 `ios` 작업 시간 비교, 줄지 않았다면 그 결과와 다음 판단을 댓글로 남긴다.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
