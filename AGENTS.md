@@ -54,6 +54,7 @@
 - **움직임·레이아웃**:
   - 크로스페이드 공유값은 겹마다 `key`로 새로 마운트하고 `useSharedValue(from)`으로 시작한다(`FadeLayer`, 049). 끌린 자리는 `useLayoutEffect`에서 되돌린다.
   - 쓴 날 스크롤 접힘(052): 스트립은 절대 배치 불투명 판(`StripOverlay`)으로 두고 지면 맨 위에 같은 높이의 `FoldSpacer`를 둔다(프레임 경계 진동 방지). 1px 미만의 `onContentSizeChange`는 거른다.
+  - 읽는 중의 빈 지면은 끝 판정을 알리지 않고, 읽기가 끝나면 지면을 새로 마운트한다(153) — 빈 지면은 내용 높이가 보이는 높이와 같아 「끝」으로 읽힌다. 고른 날이 바뀌면 떠난 날의 끝 판정은 버린다.
   - 가로 캐러셀에는 `.failOffsetY([-10, 10])`과 `onProgressChange` 반올림(`indexAtProgress`)을 쓴다(051). 탭 판정은 이동 거리 10 이내(`isTap`, 067).
   - `StackLayer`가 홈을 덮은 동안 아래 겹은 `BackHandler`를 등록하지 않는다(`covered` / `active={false}`, 055). `flexWrap: "wrap"` + `minHeight` 행에는 `alignContent: "center"`도 준다.
   - 큰 숫자(62·48)는 `useFontScale()`(`src/ui/font-scale.ts`)을 선형으로 곱하고 `allowFontScaling={false}`로 둔다(060). `Dialog.tsx`는 안전 영역 인셋 안에서 스크롤된다(056).

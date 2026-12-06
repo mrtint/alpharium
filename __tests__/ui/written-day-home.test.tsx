@@ -410,7 +410,7 @@ describe("051 BAR — 「다시 쓰기」 바와 작성 시각 (US3)", () => {
     expect(screen.queryByTestId("write-day-label")).toBeNull();
   });
 
-  it("BAR1 — 읽는 중·읽을 수 없음에도 이미 「다시 쓰기」다 (빨강이 깜빡이지 않는다)", async () => {
+  it("BAR1 — 읽는 중에도 바는 이미 「다시 쓰기」이고 올라와 있지 않다 (빨강이 깜빡이지 않는다)", async () => {
     const base = memoryStore();
     await base.save(entryFor(PAST));
     let hold = false;
@@ -425,7 +425,12 @@ describe("051 BAR — 「다시 쓰기」 바와 작성 시각 (US3)", () => {
     await screen.findByTestId("written-paper");
 
     await reachPaperEnd();
-    expect(screen.getByTestId("write-button")).toHaveTextContent("다시 쓰기");
+    // 153 — 읽는 중에는 본문이 없어 바가 올라오지 않는다. 내려가 있는 바가 이미 「다시 쓰기」이고 빨간 「일기 쓰기」 바는 없다.
+    expect(screen.queryByTestId("write-button")).toBeNull();
+    expect(screen.getByTestId("write-button", { includeHiddenElements: true })).toHaveTextContent(
+      "다시 쓰기",
+    );
+    expect(screen.queryByTestId("write-bar", { includeHiddenElements: true })).toBeNull();
   });
 
   it("★ BAR2 — 「다시 쓰기」 → 050 확인 대화상자, 취소 → 지면 그대로, 생성 0회", async () => {

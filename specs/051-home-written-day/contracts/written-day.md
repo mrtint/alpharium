@@ -65,7 +65,7 @@ host 노드에 넘기도록 확장해 **배선**을 검사한다.
 
 | ID | 계약 | 위반 주입 |
 | --- | --- | --- |
-| BAR1 | 쓴 날(readable·unreadable·loading 모두) 하단 바의 버튼 = testID `write-button`, 글자 「다시 쓰기」, 배경 `WRITTEN_DAY.rewriteBar`, 글자 17/800 `COLORS.text`, `write-day-label` 없음 | 빨강 배경 / 날짜 조각 |
+| BAR1 | 쓴 날(readable·unreadable·loading 모두) 하단 바의 버튼 = testID `write-button`, 글자 「다시 쓰기」, 배경 `WRITTEN_DAY.rewriteBar`, 글자 17/800 `COLORS.text`, `write-day-label` 없음. loading에서는 바가 올라와 있지 않다(153) | 빨강 배경 / 날짜 조각 |
 | BAR2 | 「다시 쓰기」 → `overwrite-dialog`(050). 취소 → 지면 그대로, 생성 0회 | 곧바로 생성 |
 | BAR3 | 오늘 + readable → `written-at`에 `writtenAtText(createdAt, now)`, 11/500 `textMuted` | — |
 | BAR4 | 지난 날 readable, 오늘 unreadable, 오늘 loading → `written-at` 없음 | 조건에서 `isToday` 제거 |
