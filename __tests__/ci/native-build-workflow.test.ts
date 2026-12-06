@@ -124,6 +124,21 @@ describe("072 native-build 워크플로", () => {
       expect(i).toMatch(/CODE_SIGNING_ALLOWED=NO/);
     });
 
+    // 154 — 시뮬레이터 두 구조를 모두 빌드하지 않는다(확인은 「빌드되는가」뿐이다)
+    it("iOS: 러너 구조(arm64) 하나만 빌드한다 (154 FR-002)", () => {
+      const i = ios();
+      expect(i).toMatch(/ARCHS=arm64(\s|$)/m);
+      expect(i).toMatch(/ONLY_ACTIVE_ARCH=YES/);
+      expect(i).not.toMatch(/x86_64/);
+    });
+
+    // 154 — 5회차 로그에서 컴파일을 줄이지 못했다(정확한 키 적중 회차가 가장 느렸다)
+    it("iOS: 효과 없는 DerivedData 캐시를 쓰지 않는다 (154 FR-003)", () => {
+      const i = ios();
+      expect(i).not.toMatch(/dd-\$\{\{/);
+      expect(i).not.toMatch(/path:\s*\$\{\{\s*runner\.temp\s*\}\}\/dd/);
+    });
+
     it("두 잡 모두 시간 제한이 있다 — 러너가 죽이면 실패로 표시된다", () => {
       expect(android()).toMatch(/timeout-minutes:\s*\d+/);
       expect(ios()).toMatch(/timeout-minutes:\s*\d+/);
