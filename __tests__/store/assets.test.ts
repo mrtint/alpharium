@@ -43,6 +43,16 @@ const PLAY_SCENES = [
   "06-settings.png",
 ];
 
+/** 155 — App Store iPhone 스크린샷의 장면과 순서. 계약: specs/155-ios-store-screenshots/contracts/ios-screenshots.md (I1) */
+const IOS_SCENES = [
+  "01-written.png",
+  "02-map.png",
+  "03-home.png",
+  "04-writing.png",
+  "05-calendar.png",
+  "06-settings.png",
+];
+
 describe("102 스토어 에셋", () => {
   it("S5: 스토어 아이콘 512×512, 기능 그래픽 1024×500", () => {
     expect(pngSize(join(STORE, "store-icon-512.png"))).toEqual({ width: 512, height: 512 });
@@ -52,10 +62,10 @@ describe("102 스토어 에셋", () => {
     });
   });
 
-  it("S4: App Store iPhone 스크린샷은 1284×2778 정확히 5장이다", () => {
+  it("S4·I1: App Store iPhone 스크린샷은 1284×2778이고 정해진 여섯 장면이다", () => {
     const dir = join(STORE, "screenshots", "ios-6.5");
     const files = pngs(dir);
-    expect(files).toHaveLength(5);
+    expect(files).toEqual(IOS_SCENES);
     for (const f of files) {
       expect({ f, size: pngSize(join(dir, f)) }).toEqual({
         f,
