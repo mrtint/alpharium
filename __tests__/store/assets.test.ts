@@ -74,6 +74,18 @@ describe("102 스토어 에셋", () => {
     }
   });
 
+  it("S4d: App Store 필수 칸(중형 디스플레이)용 ios-6.3은 1206×2622이고 ios-6.5와 같은 여섯 장면이다", () => {
+    const dir = join(STORE, "screenshots", "ios-6.3");
+    const files = pngs(dir);
+    expect(files).toEqual(IOS_SCENES);
+    for (const f of files) {
+      expect({ f, size: pngSize(join(dir, f)) }).toEqual({
+        f,
+        size: { width: 1206, height: 2622 },
+      });
+    }
+  });
+
   it("S4: Play 휴대폰 스크린샷은 4장 이상이고 각 변 320~3840px, 긴 변이 짧은 변의 2배 이하다", () => {
     const dir = join(STORE, "screenshots", "play-phone");
     const files = pngs(dir);
